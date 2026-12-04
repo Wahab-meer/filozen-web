@@ -1,4 +1,4 @@
-EASYTOOLS HUB — PROFESSIONAL V7 (CORE TOOL REPAIR)
+FILOZEN — PROFESSIONAL V7 (CORE TOOL REPAIR)
 
 Open index.html in a modern browser. An internet connection is required to load PDF-Lib, PDF.js, UTIF.js and heic2any from public CDNs when those features are used.
 
