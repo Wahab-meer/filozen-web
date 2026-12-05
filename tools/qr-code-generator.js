@@ -1,0 +1,141 @@
+export function qrCodeTool({ controls, status }) {
+  const el = (tag, attrs = {}) => {
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([key, value]) => {
+      if (key === "text") node.textContent = value;
+      else if (key === "className") node.className = value;
+      else node[key] = value;
+    });
+    return node;
+  };
+  const style = (node, css) => { node.style.cssText = css; return node; };
+  const wrap = style(el("div"), "display:grid;gap:15px;width:100%;max-width:760px");
+  const intro = style(el("p", {text:"Create a free static QR code for a link, text, Wi-Fi network, email, phone number or SMS. Your content is processed in this browser."}), "margin:0;color:#718078;font-size:12px;line-height:1.6");
+  const typeLabel = style(el("label", {text:"QR code type"}), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
+  const type = el("select");
+  [["url","Website URL"],["text","Plain text"],["wifi","Wi-Fi network"],["email","Email"],["phone","Phone number"],["sms","SMS message"]].forEach(([v,n])=>type.add(new Option(n,v)));
+  typeLabel.append(type);
+  const fields = style(el("div"), "display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px");
+  const makeField = (label, placeholder, key, inputType="text") => {
+    const box=style(el("label"),"display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
+    const input=el(inputType==="textarea"?"textarea":"input");
+    if(inputType!=="textarea")input.type=inputType;
+    input.placeholder=placeholder;
+    input.setAttribute("aria-label",label);
+    input.style.cssText="width:100%;min-width:0;border:1px solid #dfe7df;border-radius:5px;padding:11px;background:#fff;color:#17251f;font:13px 'DM Sans',sans-serif;outline-color:#176b4a";
+    if(inputType==="textarea"){input.rows=4;input.style.resize="vertical";}
+    box.append(el("span",{text:label}),input);
+    fields.append(box);
+    return input;
+  };
+  const primary=makeField("Website URL or text","https://example.com","content","textarea");
+  primary.value="https://example.com";
+  const ssid=makeField("Wi-Fi network name (SSID)","Your Wi-Fi name","ssid");
+  const password=makeField("Wi-Fi password","Password (if required)","password","password");
+  const securityBox=style(el("label"),"display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
+  const security=el("select");[["WPA","WPA / WPA2"],["WEP","WEP"],["nopass","No password"]].forEach(([v,n])=>security.add(new Option(n,v)));
+  securityBox.append(el("span",{text:"Security"}),security);fields.append(securityBox);
+  const hiddenBox=style(el("label"),"display:flex;align-items:center;gap:8px;font-size:11px;color:#52645a");
+  const hidden=el("input");hidden.type="checkbox";hiddenBox.append(hidden,el("span",{text:"Hidden Wi-Fi network"}));fields.append(hiddenBox);
+  const email=makeField("Email address","name@example.com","email","email");
+  const subject=makeField("Email subject (optional)","Subject","subject");
+  const body=makeField("Email message (optional)","Message","body","textarea");
+  const phone=makeField("Phone number","International format recommended","phone","tel");
+  const smsNumber=makeField("SMS phone number","+1234567890","smsnumber","tel");
+  const smsMessage=makeField("SMS message","Your message","smsmessage","textarea");
+  const setVisible=(nodes,visible)=>nodes.forEach(n=>n.style.display=visible?"":"none");
+  const primaryGroup=[primary.parentElement],wifiGroup=[ssid.parentElement,password.parentElement,securityBox,hiddenBox],emailGroup=[email.parentElement,subject.parentElement,body.parentElement],phoneGroup=[phone.parentElement],smsGroup=[smsNumber.parentElement,smsMessage.parentElement];
+  const updateFields=()=>{
+    setVisible(primaryGroup,type.value==="url"||type.value==="text");
+    setVisible(wifiGroup,type.value==="wifi");
+    setVisible(emailGroup,type.value==="email");
+    setVisible(phoneGroup,type.value==="phone");
+    setVisible(smsGroup,type.value==="sms");
+    securityBox.style.display=type.value==="wifi"?"":"none";
+    hiddenBox.style.display=type.value==="wifi"?"":"none";
+    password.parentElement.style.display=type.value==="wifi"&&security.value!=="nopass"?"":"none";
+  };
+  type.addEventListener("change",updateFields);security.addEventListener("change",updateFields);
+  const options=style(el("div"),"display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px");
+  const optionField=(label,node)=>{const box=style(el("label"),"display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");box.append(el("span",{text:label}),node);options.append(box);};
+  const size=el("select");[256,320,512,768,1024].forEach(n=>size.add(new Option(n+" × "+n+" px",String(n))));size.value="512";optionField("Image size",size);
+  const foreground=el("input");foreground.type="color";foreground.value="#173b2c";foreground.style.cssText="width:100%;height:40px;border:1px solid #dfe7df;border-radius:5px;padding:4px;background:#fff";optionField("QR color",foreground);
+  const background=el("input");background.type="color";background.value="#ffffff";background.style.cssText=foreground.style.cssText;optionField("Background color",background);
+  const preview=style(el("div"),"display:grid;place-items:center;min-height:250px;padding:20px;border:1px dashed #cbd8ce;border-radius:7px;background:#f8faf7");
+  const placeholder=style(el("div",{text:"Your QR code preview will appear here"}),"color:#718078;font-size:12px;text-align:center");
+  preview.append(placeholder);
+  const actions=style(el("div"),"display:flex;gap:9px;flex-wrap:wrap");
+  const buttonStyle="border:0;border-radius:5px;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer";
+  const generate=style(el("button",{type:"button",text:"Generate QR Code"}),buttonStyle+";background:#176b4a;color:#fff");
+  const download=style(el("button",{type:"button",text:"Download PNG"}),buttonStyle+";background:#c5f36a;color:#173b2c");download.disabled=true;
+  const copy=style(el("button",{type:"button",text:"Copy QR Image"}),buttonStyle+";background:#e8efe8;color:#315b43");copy.disabled=true;
+  actions.append(generate,download,copy);
+  const note=style(el("p",{text:"Static QR codes store the information directly in the code. After printing, the destination cannot be changed. Keep good contrast and test-scan the downloaded image before printing."}),"margin:0;color:#718078;font-size:10px;line-height:1.6");
+  wrap.append(intro,typeLabel,fields,options,actions,preview,note);
+  controls.append(wrap);
+  let canvas=null,generatedPayload="";
+  const escapeWifi=value=>String(value).replace(/[\\;,:"]/g,char=>"\\"+char);
+  const required=value=>String(value||"").trim();
+  const buildPayload=()=>{
+    if(type.value==="url"||type.value==="text")return required(primary.value);
+    if(type.value==="wifi"){
+      const name=required(ssid.value);if(!name)throw Error("Enter your Wi-Fi network name.");
+      const pass=required(password.value);if(security.value!=="nopass"&&!pass)throw Error("Enter the Wi-Fi password, or choose No password.");
+      return "WIFI:T:"+security.value+";S:"+escapeWifi(name)+";"+(security.value==="nopass"?"":"P:"+escapeWifi(pass)+";")+"H:"+(hidden.checked?"true":"false")+";;";
+    }
+    if(type.value==="email"){
+      const address=required(email.value);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))throw Error("Enter a valid email address.");
+      const params=new URLSearchParams();if(required(subject.value))params.set("subject",subject.value.trim());if(required(body.value))params.set("body",body.value.trim());
+      return "mailto:"+address+(params.toString()?"?"+params.toString():"");
+    }
+    if(type.value==="phone"){const number=required(phone.value);if(!/^\+?[0-9().\-\s]{5,25}$/.test(number))throw Error("Enter a valid phone number.");return "tel:"+number.replace(/[\s().-]/g,"");}
+    if(type.value==="sms"){const number=required(smsNumber.value);if(!/^\+?[0-9().\-\s]{5,25}$/.test(number))throw Error("Enter a valid SMS phone number.");return "SMSTO:"+number.replace(/[\s().-]/g,"")+":"+(smsMessage.value||"");}
+    return "";
+  };
+  const loadLibrary=async()=>{
+    if(window.__filozenQRCode)return window.__filozenQRCode;
+    let lastError;
+    for(const src of ["https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm","https://esm.sh/qrcode@1.5.4"]){
+      try{
+        const mod=await import(src);const lib=mod.default||mod;
+        if(typeof lib.toCanvas==="function"){window.__filozenQRCode=lib;return lib;}
+        if(typeof mod.toCanvas==="function"){window.__filozenQRCode=mod;return mod;}
+        lastError=Error("QR library loaded but its canvas generator was unavailable.");
+      }catch(error){lastError=error;}
+    }
+    throw Error("QR generator could not load. Check your internet connection and try again.");
+  };
+  const setStatus=message=>{status.textContent=message;};
+  generate.addEventListener("click",async()=>{
+    generate.disabled=true;setStatus("Preparing your QR code…");
+    try{
+      const payload=buildPayload();if(!payload)throw Error("Enter the information you want to put in your QR code.");
+      const byteLength=new TextEncoder().encode(payload).length;if(byteLength>2500)throw Error("This content is too long for this QR generator. Shorten it to 2,500 UTF-8 bytes or less.");
+      const lib=await loadLibrary(),sizeValue=Number(size.value);
+      const nextCanvas=document.createElement("canvas");
+      await lib.toCanvas(nextCanvas,payload,{width:sizeValue,margin:4,errorCorrectionLevel:"M",color:{dark:foreground.value,light:background.value}});
+      nextCanvas.style.cssText="display:block;width:min(100%,360px);height:auto;image-rendering:pixelated;background:#fff";
+      preview.replaceChildren(nextCanvas);canvas=nextCanvas;generatedPayload=payload;
+      download.disabled=false;copy.disabled=false;
+      setStatus("QR code ready · "+byteLength+" bytes · "+sizeValue+" × "+sizeValue+" px · Static code");
+    }catch(error){setStatus(error.message||"Could not generate this QR code. Check the information and try again.");}
+    finally{generate.disabled=false;}
+  });
+  download.addEventListener("click",()=>{
+    if(!canvas)return;canvas.toBlob(blob=>{
+      if(!blob){setStatus("Your browser could not export the QR image. Try another browser.");return;}
+      const url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="filozen-qr-code.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+      setStatus("PNG downloaded. Scan-test it before printing.");
+    },"image/png");
+  });
+  copy.addEventListener("click",async()=>{
+    if(!canvas)return;
+    try{
+      if(!navigator.clipboard?.write||typeof ClipboardItem==="undefined")throw Error("Image clipboard is not supported in this browser. Use Download PNG instead.");
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)throw Error("Could not prepare the QR image for copying.");
+      await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);setStatus("QR image copied to clipboard.");
+    }catch(error){setStatus(error.message||"Could not copy the QR image. Use Download PNG instead.");}
+  });
+  updateFields();
+  type.focus({preventScroll:true});
+}
