@@ -1,0 +1,130 @@
+export function wordCounterTool({ controls, status }) {
+  const make = (tag, props = {}) => {
+    const element = document.createElement(tag);
+    Object.entries(props).forEach(([key, value]) => {
+      if (key === "text") element.textContent = value;
+      else if (key === "className") element.className = value;
+      else element[key] = value;
+    });
+    return element;
+  };
+
+  const wrapper = make("div", { className: "word-counter" });
+  wrapper.style.cssText = "display:grid;gap:16px;width:100%";
+
+  const intro = make("p", { text: "Type or paste your text below. Counts update instantly, and your text stays in this browser." });
+  intro.style.cssText = "margin:0;color:#718078;font-size:12px;line-height:1.6";
+
+  const editor = make("textarea", {
+    className: "word-counter-input",
+    placeholder: "Start typing or paste your text here…",
+    spellcheck: true,
+    ariaLabel: "Text to count"
+  });
+  editor.rows = 10;
+  editor.style.cssText = "display:block;width:100%;min-height:220px;resize:vertical;padding:15px;border:1px solid #dfe7df;border-radius:7px;background:#fff;color:#17251f;font:14px/1.65 'DM Sans',sans-serif;outline-color:#176b4a";
+
+  const stats = make("div");
+  stats.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;width:100%";
+
+  const statDefinitions = [
+    ["Words", "0"],
+    ["Characters", "0"],
+    ["No spaces", "0"],
+    ["Sentences", "0"],
+    ["Paragraphs", "0"],
+    ["Reading time", "0 min"]
+  ];
+  const values = {};
+  statDefinitions.forEach(([label, initial]) => {
+    const card = make("div");
+    card.style.cssText = "padding:13px;border:1px solid #dfe7df;border-radius:6px;background:#f8faf7;display:grid;gap:5px";
+    const name = make("span", { text: label });
+    name.style.cssText = "font-size:10px;color:#718078;font-weight:700";
+    const value = make("strong", { text: initial });
+    value.style.cssText = "font-size:22px;line-height:1.2;color:#173b2c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere";
+    card.append(name, value);
+    stats.append(card);
+    values[label] = value;
+  });
+
+  const actions = make("div");
+  actions.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;align-items:center";
+  const buttonStyle = "border:0;border-radius:5px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer";
+  const copyButton = make("button", { type: "button", text: "Copy statistics" });
+  copyButton.style.cssText = buttonStyle + ";background:#176b4a;color:#fff";
+  const clearButton = make("button", { type: "button", text: "Clear text" });
+  clearButton.style.cssText = buttonStyle + ";background:#e8efe8;color:#315b43";
+  actions.append(copyButton, clearButton);
+
+  const hint = make("span", { text: "Reading time is estimated at 200 words per minute." });
+  hint.style.cssText = "font-size:10px;color:#718078";
+
+  wrapper.append(intro, editor, stats, actions, hint);
+  controls.append(wrapper);
+
+  const formatNumber = value => new Intl.NumberFormat().format(value);
+  const countWords = text => {
+    const trimmed = text.trim();
+    if (!trimmed) return 0;
+    try {
+      return (trimmed.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || []).length;
+    } catch {
+      return (trimmed.match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*/g) || []).length;
+    }
+  };
+
+  const countSentences = text => {
+    const trimmed = text.trim();
+    if (!trimmed) return 0;
+    if (typeof Intl.Segmenter === "function") {
+      try {
+        const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
+        return [...segmenter.segment(trimmed)].filter(part => part.segment.trim()).length;
+      } catch {}
+    }
+    return trimmed.split(/[.!?۔؟]+(?:["'”’)\]]*)\s*/u).filter(part => part.trim()).length;
+  };
+
+  const countParagraphs = text => text.split(/\r?\n\s*\r?\n/).filter(part => part.trim()).length;
+
+  const update = () => {
+    const text = editor.value;
+    const words = countWords(text);
+    const sentences = countSentences(text);
+    const paragraphs = countParagraphs(text);
+    const readingMinutes = words === 0 ? 0 : Math.max(1, Math.ceil(words / 200));
+    values.Words.textContent = formatNumber(words);
+    values.Characters.textContent = formatNumber(text.length);
+    values["No spaces"].textContent = formatNumber(text.replace(/\s/g, "").length);
+    values.Sentences.textContent = formatNumber(sentences);
+    values.Paragraphs.textContent = formatNumber(paragraphs);
+    values["Reading time"].textContent = words === 0 ? "0 min" : readingMinutes + (readingMinutes === 1 ? " min" : " mins");
+    status.textContent = words + " words · " + text.length + " characters";
+  };
+
+  editor.addEventListener("input", update);
+  clearButton.addEventListener("click", () => {
+    editor.value = "";
+    update();
+    editor.focus();
+  });
+  copyButton.addEventListener("click", async () => {
+    const report = statDefinitions.map(([label]) => label + ": " + values[label].textContent).join("\n");
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(report);
+      status.textContent = "Statistics copied to clipboard.";
+    } catch {
+      const temporary = make("textarea", { value: report });
+      wrapper.append(temporary);
+      temporary.select();
+      const copied = document.execCommand("copy");
+      temporary.remove();
+      status.textContent = copied ? "Statistics copied to clipboard." : "Copy is not available in this browser.";
+    }
+  });
+
+  update();
+  editor.focus({ preventScroll: true });
+}
