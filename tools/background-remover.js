@@ -77,8 +77,7 @@ export async function backgroundRemoverTool({ controls, status }) {
     if(window.__filozenBgModelPromise)return window.__filozenBgModelPromise;
     window.__filozenBgModelPromise=(async()=>{
       let lastError;
-      for(const src of ["https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2","+"]) {
-        if(src==="+")continue;
+      for(const src of ["https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2"]) {
         try{
           const lib=await import(src);
           const {AutoModel,AutoProcessor,env}=lib;
@@ -87,7 +86,10 @@ export async function backgroundRemoverTool({ controls, status }) {
           env.useBrowserCache=true;
           const modelId="shozebDev/birefnet-lite-512-onnx";
           setStatus("Downloading the AI model for first use (about 100 MB). This may take a while on mobile data…");
-          const model=await AutoModel.from_pretrained(modelId,{dtype:"fp32",progress_callback:(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");}});
+          let model;
+          const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
+          if(navigator.gpu){try{model=await AutoModel.from_pretrained(modelId,{dtype:"fp16",device:"webgpu",progress_callback});}catch(webgpuError){setStatus("GPU acceleration is unavailable. Loading the larger CPU model instead…");}}
+          if(!model)model=await AutoModel.from_pretrained(modelId,{dtype:"fp32",progress_callback});
           const processor=await AutoProcessor.from_pretrained(modelId);
           window.__filozenBgModel={model,processor,RawImage:lib.RawImage};
           return window.__filozenBgModel;
