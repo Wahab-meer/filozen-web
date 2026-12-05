@@ -142,9 +142,8 @@ export async function backgroundRemoverTool({ controls, status }) {
     let utif=window.UTIF;
     if(!utif){for(const src of ["https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js","https://unpkg.com/utif@3.1.0/UTIF.min.js"]){try{await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)});if(window.UTIF){utif=window.UTIF;break;}}catch{}}}
     if(!utif)throw Error("TIFF encoder could not load. Check your connection and try again.");
-    const flat=flattenedCanvas(canvas,color),ctx=flat.getContext("2d"),rgba=ctx.getImageData(0,0,flat.width,flat.height).data,rgb=new Uint8Array(flat.width*flat.height*3);
-    for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2];}
-    return new Blob([utif.encodeImage(rgb,flat.width,flat.height)],{type:"image/tiff"});
+    const flat=flattenedCanvas(canvas,color),ctx=flat.getContext("2d"),rgba=ctx.getImageData(0,0,flat.width,flat.height).data;
+    return new Blob([utif.encodeImage(rgba,flat.width,flat.height)],{type:"image/tiff"});
   };
   const gifBlob=async(canvas,color)=>{
     const mod=await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm");
