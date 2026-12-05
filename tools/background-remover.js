@@ -11,7 +11,7 @@ export async function backgroundRemoverTool({ controls, status }) {
   const style = (node, css) => { node.style.cssText = css; return node; };
   const setStatus = (message) => { status.textContent = message; };
   const wrap = style(make("div"), "display:grid;gap:14px;width:100%;max-width:820px");
-  const intro = style(make("p", {text:"Remove the background with an AI model running on your device. Your photo is not uploaded. The AI model is downloaded once (about 100 MB) and may be cached by your browser."}), "margin:0;color:#718078;font-size:12px;line-height:1.65");
+  const intro = style(make("p", {text:"Remove the background with BiRefNet Lite AI running on your device. Your photo is not uploaded. The model is downloaded on first use (about 100 MB with WebGPU; CPU fallback can be larger) and may be cached by your browser. Model: BiRefNet Lite by Zheng Peng et al. · MIT license."}), "margin:0;color:#718078;font-size:12px;line-height:1.65");
   const fileLabel = style(make("label"), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
   const file = make("input", {type:"file",accept:"image/png,image/jpeg,image/webp,image/bmp,image/gif,image/tiff,image/avif"});
   file.style.cssText = "width:100%;padding:10px;border:1px solid #dfe7df;border-radius:5px;background:#fff;font:12px 'DM Sans',sans-serif";
