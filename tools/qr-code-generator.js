@@ -12,7 +12,7 @@ export function qrCodeTool({ controls, status }) {
   const wrap = style(el("div"), "display:grid;gap:15px;width:100%;max-width:760px");
   const intro = style(el("p", {text:"Create a free static QR code for a link, text, Wi-Fi network, email, phone number or SMS. Your content is processed in this browser."}), "margin:0;color:#718078;font-size:12px;line-height:1.6");
   const typeLabel = style(el("label", {text:"QR code type"}), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
-  const type = el("select");
+  const type = style(el("select"),"width:100%;border:1px solid #dfe7df;border-radius:5px;padding:10px;background:#fff;color:#17251f;font:12px DM Sans,sans-serif");
   [["url","Website URL"],["text","Plain text"],["wifi","Wi-Fi network"],["email","Email"],["phone","Phone number"],["sms","SMS message"]].forEach(([v,n])=>type.add(new Option(n,v)));
   typeLabel.append(type);
   const fields = style(el("div"), "display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px");
@@ -33,7 +33,7 @@ export function qrCodeTool({ controls, status }) {
   const ssid=makeField("Wi-Fi network name (SSID)","Your Wi-Fi name","ssid");
   const password=makeField("Wi-Fi password","Password (if required)","password","password");
   const securityBox=style(el("label"),"display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
-  const security=el("select");[["WPA","WPA / WPA2"],["WEP","WEP"],["nopass","No password"]].forEach(([v,n])=>security.add(new Option(n,v)));
+  const security=style(el("select"),"width:100%;border:1px solid #dfe7df;border-radius:5px;padding:10px;background:#fff;color:#17251f;font:12px DM Sans,sans-serif");[["WPA","WPA / WPA2"],["WEP","WEP"],["nopass","No password"]].forEach(([v,n])=>security.add(new Option(n,v)));
   securityBox.append(el("span",{text:"Security"}),security);fields.append(securityBox);
   const hiddenBox=style(el("label"),"display:flex;align-items:center;gap:8px;font-size:11px;color:#52645a");
   const hidden=el("input");hidden.type="checkbox";hiddenBox.append(hidden,el("span",{text:"Hidden Wi-Fi network"}));fields.append(hiddenBox);
@@ -58,7 +58,7 @@ export function qrCodeTool({ controls, status }) {
   type.addEventListener("change",updateFields);security.addEventListener("change",updateFields);
   const options=style(el("div"),"display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px");
   const optionField=(label,node)=>{const box=style(el("label"),"display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");box.append(el("span",{text:label}),node);options.append(box);};
-  const size=el("select");[256,320,512,768,1024].forEach(n=>size.add(new Option(n+" × "+n+" px",String(n))));size.value="512";optionField("Image size",size);
+  const size=style(el("select"),"width:100%;border:1px solid #dfe7df;border-radius:5px;padding:10px;background:#fff;color:#17251f;font:12px DM Sans,sans-serif");[256,320,512,768,1024].forEach(n=>size.add(new Option(n+" × "+n+" px",String(n))));size.value="512";optionField("Image size",size);
   const foreground=el("input");foreground.type="color";foreground.value="#173b2c";foreground.style.cssText="width:100%;height:40px;border:1px solid #dfe7df;border-radius:5px;padding:4px;background:#fff";optionField("QR color",foreground);
   const background=el("input");background.type="color";background.value="#ffffff";background.style.cssText=foreground.style.cssText;optionField("Background color",background);
   const preview=style(el("div"),"display:grid;place-items:center;min-height:250px;padding:20px;border:1px dashed #cbd8ce;border-radius:7px;background:#f8faf7");
@@ -77,7 +77,13 @@ export function qrCodeTool({ controls, status }) {
   const escapeWifi=value=>String(value).replace(/[\\;,:"]/g,char=>"\\"+char);
   const required=value=>String(value||"").trim();
   const buildPayload=()=>{
-    if(type.value==="url"||type.value==="text")return required(primary.value);
+    if(type.value==="url"){
+      const raw=required(primary.value);if(!raw)throw Error("Enter a website URL.");
+      let parsed;try{parsed=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)?raw:"https://"+raw);}catch{throw Error("Enter a valid website URL.");}
+      if(!["http:","https:"].includes(parsed.protocol))throw Error("Use a website address beginning with http:// or https://.");
+      return parsed.toString();
+    }
+    if(type.value==="text")return required(primary.value);
     if(type.value==="wifi"){
       const name=required(ssid.value);if(!name)throw Error("Enter your Wi-Fi network name.");
       const pass=required(password.value);if(security.value!=="nopass"&&!pass)throw Error("Enter the Wi-Fi password, or choose No password.");
@@ -137,5 +143,4 @@ export function qrCodeTool({ controls, status }) {
     }catch(error){setStatus(error.message||"Could not copy the QR image. Use Download PNG instead.");}
   });
   updateFields();
-  type.focus({preventScroll:true});
 }
