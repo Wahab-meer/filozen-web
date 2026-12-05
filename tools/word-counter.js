@@ -19,8 +19,8 @@ export function wordCounterTool({ controls, status }) {
     className: "word-counter-input",
     placeholder: "Start typing or paste your text here…",
     spellcheck: true,
-    ariaLabel: "Text to count"
   });
+  editor.setAttribute("aria-label", "Text to count");
   editor.rows = 10;
   editor.style.cssText = "display:block;width:100%;min-height:220px;resize:vertical;padding:15px;border:1px solid #dfe7df;border-radius:7px;background:#fff;color:#17251f;font:14px/1.65 'DM Sans',sans-serif;outline-color:#176b4a";
 
@@ -87,6 +87,12 @@ export function wordCounterTool({ controls, status }) {
   };
 
   const countParagraphs = text => text.split(/\r?\n\s*\r?\n/).filter(part => part.trim()).length;
+  const countCharacters = text => {
+    if (typeof Intl.Segmenter === "function") {
+      try { return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].length; } catch {}
+    }
+    return Array.from(text).length;
+  };
 
   const update = () => {
     const text = editor.value;
@@ -95,12 +101,12 @@ export function wordCounterTool({ controls, status }) {
     const paragraphs = countParagraphs(text);
     const readingMinutes = words === 0 ? 0 : Math.max(1, Math.ceil(words / 200));
     values.Words.textContent = formatNumber(words);
-    values.Characters.textContent = formatNumber(text.length);
-    values["No spaces"].textContent = formatNumber(text.replace(/\s/g, "").length);
+    values.Characters.textContent = formatNumber(countCharacters(text));
+    values["No spaces"].textContent = formatNumber(countCharacters(text.replace(/\s/g, "")));
     values.Sentences.textContent = formatNumber(sentences);
     values.Paragraphs.textContent = formatNumber(paragraphs);
     values["Reading time"].textContent = words === 0 ? "0 min" : readingMinutes + (readingMinutes === 1 ? " min" : " mins");
-    status.textContent = words + " words · " + text.length + " characters";
+    status.textContent = words + " words · " + countCharacters(text) + " characters";
   };
 
   editor.addEventListener("input", update);
