@@ -12,7 +12,7 @@ export async function backgroundRemoverTool({ controls, status }) {
   let processingText=null;
   const setStatus = (message) => { status.textContent = message; if(processingText) processingText.textContent=message; };
   const wrap = style(make("div"), "display:grid;gap:14px;width:100%;max-width:820px");
-  const intro = style(make("p", {text:"Remove portrait backgrounds with a lightweight AI model running on your device. Your photo is not uploaded. The compact model is about 6.6 MB and is designed for people and portraits; results on products, pets and other objects may vary. Model: MODNet · Apache-2.0 license."}), "margin:0;color:#718078;font-size:12px;line-height:1.65");
+  const intro = style(make("p", {text:"Remove portrait backgrounds with a lightweight AI model running on your device. Your photo is not uploaded. The model is designed for people and portraits; results on products, pets and other objects may vary. Model: MODNet · Apache-2.0 license."}), "margin:0;color:#718078;font-size:12px;line-height:1.65");
   const fileLabel = style(make("label"), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
   const file = make("input", {type:"file",accept:"image/png,image/jpeg,image/webp,image/bmp,image/gif,image/tiff,image/avif"});
   file.style.cssText = "width:100%;padding:10px;border:1px solid #dfe7df;border-radius:5px;background:#fff;font:12px 'DM Sans',sans-serif";
@@ -94,8 +94,8 @@ export async function backgroundRemoverTool({ controls, status }) {
           env.allowLocalModels=false;
           env.useBrowserCache=true;
           const modelId="Xenova/modnet";
-          setStatus("Downloading the lightweight portrait AI model (about 6.6 MB) for first use…");
-          const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading lightweight AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
+          setStatus("Downloading the portrait AI model for first use…");
+          const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
           const model=await AutoModel.from_pretrained(modelId,{dtype:"fp32",progress_callback});
           const processor=await AutoProcessor.from_pretrained(modelId);
           window.__filozenBgModel={model,processor,RawImage:lib.RawImage};
