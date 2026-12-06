@@ -24,8 +24,12 @@ export function wordCounterTool({ controls, status }) {
   editor.rows = 10;
   editor.style.cssText = "display:block;width:100%;min-height:220px;resize:vertical;padding:15px;border:1px solid #dfe7df;border-radius:7px;background:#fff;color:#17251f;font:14px/1.65 'DM Sans',sans-serif;outline-color:#176b4a";
 
+  const emptyState = make("div", { text: "Your word and character statistics will appear here as soon as you enter or paste text." });
+  emptyState.style.cssText = "padding:18px;border:1px dashed #cbd8ce;border-radius:7px;background:#f8faf7;color:#718078;font-size:12px;line-height:1.6";
+  const resultHeading = make("strong", { text: "Live text statistics" });
+  resultHeading.style.cssText = "display:none;font-size:14px;color:#173b2c";
   const stats = make("div");
-  stats.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;width:100%";
+  stats.style.cssText = "display:none;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;width:100%";
 
   const statDefinitions = [
     ["Words", "0"],
@@ -52,15 +56,17 @@ export function wordCounterTool({ controls, status }) {
   actions.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;align-items:center";
   const buttonStyle = "border:0;border-radius:5px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer";
   const copyButton = make("button", { type: "button", text: "Copy statistics" });
+  copyButton.hidden = true;
   copyButton.style.cssText = buttonStyle + ";background:#176b4a;color:#fff";
   const clearButton = make("button", { type: "button", text: "Clear text" });
+  clearButton.hidden = true;
   clearButton.style.cssText = buttonStyle + ";background:#e8efe8;color:#315b43";
   actions.append(copyButton, clearButton);
 
   const hint = make("span", { text: "Reading time is estimated at 200 words per minute." });
   hint.style.cssText = "font-size:10px;color:#718078";
 
-  wrapper.append(intro, editor, stats, actions, hint);
+  wrapper.append(intro, editor, emptyState, resultHeading, stats, actions, hint);
   controls.append(wrapper);
 
   const formatNumber = value => new Intl.NumberFormat().format(value);
@@ -96,6 +102,12 @@ export function wordCounterTool({ controls, status }) {
 
   const update = () => {
     const text = editor.value;
+    const hasText = Boolean(text.trim());
+    emptyState.style.display = hasText ? "none" : "block";
+    resultHeading.style.display = hasText ? "block" : "none";
+    stats.style.display = hasText ? "grid" : "none";
+    copyButton.hidden = !hasText;
+    clearButton.hidden = !hasText;
     const words = countWords(text);
     const sentences = countSentences(text);
     const paragraphs = countParagraphs(text);
