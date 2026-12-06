@@ -88,10 +88,10 @@ export async function imageCropTool({ controls, status }) {
   uploadStep.append(uploadHeading, upload, fileInput);
   processStep.append(processHeading, preview, fields, help, cropButton);
   controls.append(uploadStep, processStep, resultPanel);
-  preview.hidden = true;
-  fields.hidden = true;
-  help.hidden = true;
-  cropButton.hidden = true;
+  preview.style.display = 'none';
+  fields.style.display = 'none';
+  help.style.display = 'none';
+  cropButton.style.display = 'none';
   resultPanel.append(resultHeading);
 
   const redraw = () => {
@@ -138,7 +138,7 @@ export async function imageCropTool({ controls, status }) {
       width.value = original.naturalWidth;
       height.value = original.naturalHeight;
       processStep.style.display = 'grid';
-      preview.hidden = false; fields.hidden = false; help.hidden = false; cropButton.hidden = false;
+      preview.style.display = 'block'; fields.style.display = 'flex'; help.style.display = 'block'; cropButton.style.display = 'inline-flex';
       redraw();
     };
     original.onerror = () => setStatus('This image could not be opened by your browser. Try JPG, PNG or WebP.');
