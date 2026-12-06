@@ -1,198 +1,104 @@
-export async function backgroundRemoverTool({ controls, status }) {
-  const make = (tag, props = {}) => {
-    const node = document.createElement(tag);
-    Object.entries(props).forEach(([key, value]) => {
-      if (key === "text") node.textContent = value;
-      else if (key === "className") node.className = value;
-      else node[key] = value;
-    });
-    return node;
-  };
-  const style = (node, css) => { node.style.cssText = css; return node; };
-  let processingText=null;
-  const setStatus = (message) => { status.textContent = message; if(processingText) processingText.textContent=message; };
-  const wrap = style(make("div"), "display:grid;gap:14px;width:100%;max-width:820px");
-  const intro = style(make("p", {text:"Remove the background with BiRefNet Lite AI running on your device. Your photo is not uploaded. The model is downloaded on first use (about 100 MB with WebGPU; CPU fallback can be larger) and may be cached by your browser. Model: BiRefNet Lite by Zheng Peng et al. · MIT license."}), "margin:0;color:#718078;font-size:12px;line-height:1.65");
-  const fileLabel = style(make("label"), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
-  const file = make("input", {type:"file",accept:"image/png,image/jpeg,image/webp,image/bmp,image/gif,image/tiff,image/avif"});
-  file.style.cssText = "width:100%;padding:10px;border:1px solid #dfe7df;border-radius:5px;background:#fff;font:12px 'DM Sans',sans-serif";
-  fileLabel.append(make("span",{text:"Choose an image"}),file);
-  const options = style(make("div"), "display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px");
-  const field = (labelText, node) => {
-    const box = style(make("label"), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
-    box.append(make("span",{text:labelText}),node); options.append(box); return box;
-  };
-  const format = style(make("select"),"width:100%;padding:10px;border:1px solid #dfe7df;border-radius:5px;background:#fff;color:#17251f;font:12px 'DM Sans',sans-serif");
-  const formats = [
-    ["png","PNG · transparent"],["jpeg","JPG / JPEG"],["webp","WebP · transparent"],
-    ["bmp","BMP"],["tiff","TIFF"],["gif","GIF · still image"],["avif","AVIF · transparent"],["ico","ICO · icon"]
-  ];
-  formats.forEach(([value,label])=>format.add(new Option(label,value)));
-  field("Download format",format);
-  const bgWrap = style(make("div"),"display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end");
-  const bgColor = make("input"); bgColor.type="color"; bgColor.value="#ffffff";
-  bgColor.style.cssText="width:100%;height:39px;padding:3px;border:1px solid #dfe7df;border-radius:5px;background:#fff";
-  const bgPreset = make("select"); bgPreset.style.cssText=format.style.cssText;
-  [["#ffffff","White"],["#000000","Black"],["#f1f5f9","Light grey"],["#173b2c","Filozen green"]].forEach(([v,n])=>bgPreset.add(new Option(n,v)));
-  bgPreset.add(new Option("Custom colour","custom"));
-  bgWrap.append(bgPreset,bgColor); field("Background for solid formats",bgWrap);
-  const quality = make("input"); quality.type="range";quality.min="0.5";quality.max="1";quality.step="0.05";quality.value="0.9";
-  const qualityText=make("span",{text:"90%"});
-  const qualityWrap=style(make("div"),"display:flex;align-items:center;gap:8px");
-  quality.style.width="100%";qualityWrap.append(quality,qualityText);field("Quality (JPG / WebP / AVIF)",qualityWrap);
-  const note = style(make("p",{text:"PNG, WebP, AVIF and ICO keep transparency. JPG/JPEG, BMP, TIFF and GIF are exported with the selected solid background. GIF is a single still image, not an animation. ICO is resized to a maximum of 256 × 256 pixels."}),"margin:0;color:#718078;font-size:10px;line-height:1.6");
-  const actions=style(make("div"),"display:flex;gap:9px;flex-wrap:wrap");
-  const buttonStyle="border:0;border-radius:5px;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer";
-  const process=style(make("button",{type:"button",text:"Remove Background with AI"}),buttonStyle+";background:#176b4a;color:#fff");
-  const download=style(make("button",{type:"button",text:"Download Image"}),buttonStyle+";background:#c5f36a;color:#173b2c");download.disabled=true;
-  const clear=style(make("button",{type:"button",text:"Clear"}),buttonStyle+";background:#e8efe8;color:#315b43");
-  actions.append(process,download,clear);
-  const previews=style(make("div"),"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:100%");
-  const previewCard=(title)=>{const card=style(make("div"),"min-width:0;border:1px solid #dfe7df;border-radius:6px;padding:10px;background:#fff");const heading=style(make("strong",{text:title}),"display:block;font-size:11px;color:#52645a;margin-bottom:8px");const area=style(make("div"),"display:grid;place-items:center;min-height:180px;overflow:hidden;border-radius:4px;background-color:#f3f5f1;background-image:linear-gradient(45deg,#e4e9e4 25%,transparent 25%),linear-gradient(-45deg,#e4e9e4 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4e9e4 75%),linear-gradient(-45deg,transparent 75%,#e4e9e4 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0");card.append(heading,area);previews.append(card);return area};
-  const beforeArea=previewCard("Original image"),afterArea=previewCard("Background removed");
-  const animationStyle=make("style");animationStyle.textContent="@keyframes filozenSpin{to{transform:rotate(360deg)}}@keyframes filozenShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}@keyframes filozenPulse{0%,100%{opacity:.55}50%{opacity:1}}";wrap.append(animationStyle);
-  const showProcessing=()=>{processingText=make("div",{text:"Preparing your image…"});style(processingText,"font-size:12px;font-weight:650;color:#30443a;text-align:center;line-height:1.5;max-width:95%");
-    const spinner=style(make("div"),"width:34px;height:34px;border:3px solid #dce8df;border-top-color:#26845a;border-radius:50%;animation:filozenSpin .85s linear infinite");
-    const shimmer=style(make("div"),"width:min(220px,85%);height:5px;border-radius:99px;background:linear-gradient(90deg,#e6eee8 0%,#9ac9a9 45%,#e6eee8 90%);background-size:200% 100%;animation:filozenShimmer 1.7s linear infinite");
-    const hint=style(make("div",{text:"This may take a little while on some devices. Keep this page open."}),"font-size:10px;color:#748078;text-align:center;line-height:1.5;max-width:95%");
-    const panel=style(make("div"),"display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:180px;width:100%;padding:18px;box-sizing:border-box");
-    panel.append(spinner,processingText,shimmer,hint);afterArea.replaceChildren(panel);
-  };
-  wrap.append(intro,fileLabel,options,note,actions,previews);controls.append(wrap);
-  let sourceFile=null,sourceBitmap=null,resultCanvas=null,downloadName="filozen-background-removed.png",avifSupported=false,timedOut=false;
-  const releaseSource=()=>{if(sourceBitmap&&sourceBitmap.close)sourceBitmap.close();sourceBitmap=null};
-  const reset=()=>{releaseSource();sourceFile=null;resultCanvas=null;timedOut=false;process.textContent="Remove Background with AI";beforeArea.replaceChildren();afterArea.replaceChildren();download.disabled=true;process.disabled=false;};
-  const drawPreview=(area,canvas)=>{if(area===afterArea)processingText=null;const copy=document.createElement("canvas");copy.width=canvas.width;copy.height=canvas.height;copy.style.cssText="display:block;width:100%;height:auto;max-height:360px;object-fit:contain";const ctx=copy.getContext("2d");ctx.drawImage(canvas,0,0);area.replaceChildren(copy)};
-  const checkAVIF=async()=>{const c=document.createElement("canvas");c.width=c.height=1;const b=await new Promise(resolve=>c.toBlob(resolve,"image/avif"));return !!b&&b.type==="image/avif"};
-  const updateFormat=()=>{const solid=["jpeg","bmp","tiff","gif"].includes(format.value);bgWrap.parentElement.style.opacity=solid?"1":".5";bgColor.disabled=!solid;bgPreset.disabled=!solid;quality.disabled=!["jpeg","webp","avif"].includes(format.value);};
-  format.addEventListener("change",updateFormat);
-  bgPreset.addEventListener("change",()=>{if(bgPreset.value!=="custom")bgColor.value=bgPreset.value;});
-  bgColor.addEventListener("input",()=>{bgPreset.value="custom";});
-  quality.addEventListener("input",()=>qualityText.textContent=Math.round(Number(quality.value)*100)+"%");
-  file.addEventListener("change",async()=>{
-    reset();sourceFile=file.files&&file.files[0]||null;if(!sourceFile)return;
-    if(sourceFile.size>20*1024*1024){sourceFile=null;file.value="";setStatus("This image is larger than 20 MB. Choose a smaller image to keep browser memory use manageable.");return;}
-    try{
-      sourceBitmap=await createImageBitmap(sourceFile);
-      if(sourceBitmap.width*sourceBitmap.height>24000000){reset();file.value="";throw Error("This image is larger than 24 megapixels. Resize it first, then try again.");}
-      const c=document.createElement("canvas");c.width=sourceBitmap.width;c.height=sourceBitmap.height;
-      const ctx=c.getContext("2d");if(!ctx)throw Error("Your browser could not preview this image.");
-      ctx.drawImage(sourceBitmap,0,0);drawPreview(beforeArea,c);
-      setStatus("Image ready · "+sourceBitmap.width+" × "+sourceBitmap.height+" px · "+(sourceFile.size/1024).toFixed(1)+" KB. Choose Remove Background with AI.");
-    }catch(error){reset();file.value="";setStatus(error.message||"This image could not be opened. Try JPG, PNG or WebP.");}
-  });
-  const loadModel=async()=>{
-    if(window.__filozenBgModel)return window.__filozenBgModel;
-    if(window.__filozenBgModelPromise)return window.__filozenBgModelPromise;
-    window.__filozenBgModelPromise=(async()=>{
-      let lastError;
-      for(const src of ["https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2"]) {
-        try{
-          const lib=await import(src);
-          const {AutoModel,AutoProcessor,env}=lib;
-          if(!AutoModel||!AutoProcessor)throw Error("AI model runtime did not load correctly.");
-          env.allowLocalModels=false;
-          env.useBrowserCache=true;
-          const modelId="vlad-grig/birefnet-lite-512";
-          setStatus("Downloading the AI model for first use (about 100 MB). This may take a while on mobile data…");
-          let model;
-          const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
-          if(navigator.gpu){try{model=await AutoModel.from_pretrained(modelId,{dtype:"fp16",device:"webgpu",progress_callback});}catch(webgpuError){setStatus("GPU acceleration is unavailable. Loading the larger CPU model instead…");}}
-          if(!model)model=await AutoModel.from_pretrained(modelId,{dtype:"fp32",progress_callback});
-          const processor=await AutoProcessor.from_pretrained(modelId);
-          window.__filozenBgModel={model,processor,RawImage:lib.RawImage};
-          return window.__filozenBgModel;
-        }catch(error){lastError=error;}
-      }
-      window.__filozenBgModelPromise=null;
-      throw Error("The AI model could not be loaded. Check your internet connection and try again. "+(lastError?.message||""));
-    })();
-    return window.__filozenBgModelPromise;
-  };
-  const makeMaskCanvas=(maskData,w,h)=>{
-    const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
-    const ctx=canvas.getContext("2d");const imageData=ctx.createImageData(w,h);
-    for(let i=0;i<w*h;i++){const a=Math.max(0,Math.min(255,maskData[i]));const j=i*4;imageData.data[j]=255;imageData.data[j+1]=255;imageData.data[j+2]=255;imageData.data[j+3]=a;}
-    ctx.putImageData(imageData,0,0);return canvas;
-  };
-  process.addEventListener("click",async()=>{
-    if(!sourceFile){setStatus("Choose an image first.");return;}
-    process.disabled=true;download.disabled=true;timedOut=false;
-    showProcessing();
-    setStatus("Preparing your image…");
-    try{
-      const ai=await loadModel();setStatus("Preparing image for AI processing…");
-      const raw=await ai.RawImage.read(sourceFile);
-      const {pixel_values}=await ai.processor(raw);
-      setStatus("AI is detecting the subject and creating a background mask…");
-      const inferenceStarted=Date.now();
-      setStatus("Running AI on your device… This usually depends on your phone or computer. Please keep this tab open.");
-      const prediction=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("AI processing is taking too long on this device. The model may be too heavy for its available memory or processor. Refresh this page before trying again, and use a smaller image or a device with WebGPU support.")),120000);ai.model({input_image:pixel_values}).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
-      const tensor=prediction.logits||prediction.output_image||prediction.output;
-      if(!tensor)throw Error("The AI model finished but returned no mask. Please try another image. If this repeats, report the browser and device.");
-      const mask=ai.RawImage.fromTensor(tensor[0].sigmoid().mul(255).to("uint8")).resize(raw.width,raw.height);
-      const maskData=mask.data;
-      if(!maskData||maskData.length<raw.width*raw.height)throw Error("The AI mask could not be read. Please try another image.");
-      const result=document.createElement("canvas");result.width=raw.width;result.height=raw.height;
-      const ctx=result.getContext("2d",{willReadFrequently:true});if(!ctx)throw Error("Your browser could not create the transparent output image.");
-      ctx.drawImage(sourceBitmap,0,0,raw.width,raw.height);
-      const pixels=ctx.getImageData(0,0,raw.width,raw.height);
-      for(let i=0;i<raw.width*raw.height;i++)pixels.data[i*4+3]=Math.round(pixels.data[i*4+3]*maskData[i]/255);
-      ctx.putImageData(pixels,0,0);resultCanvas=result;drawPreview(afterArea,result);download.disabled=false;
-      setStatus("Background removed · "+raw.width+" × "+raw.height+" px · Ready in "+((Date.now()-inferenceStarted)/1000).toFixed(1)+" seconds. Choose a format and download.");
-    }catch(error){const message=error.message||"Background removal failed. Try a smaller image or another browser.";setStatus(message);processingText=null;const errorPanel=style(make("div"),"display:grid;place-items:center;min-height:180px;padding:18px;text-align:center;color:#9b3d35;font-size:12px;line-height:1.6;box-sizing:border-box");errorPanel.textContent=message;afterArea.replaceChildren(errorPanel);if(message.includes("taking too long")){timedOut=true;process.textContent="Refresh page to retry";}}
-    finally{process.disabled=timedOut;}
-  });
-  const canvasBlob=(canvas,type,q)=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("This browser could not export the selected format.")),type,q));
-  const flattenedCanvas=(canvas,color)=>{const c=document.createElement("canvas");c.width=canvas.width;c.height=canvas.height;const ctx=c.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(canvas,0,0);return c;};
-  const bmpBlob=(canvas,color)=>{
-    const flat=flattenedCanvas(canvas,color),ctx=flat.getContext("2d",{willReadFrequently:true}),w=flat.width,h=flat.height,data=ctx.getImageData(0,0,w,h).data,row=Math.ceil(w*3/4)*4,pixelBytes=row*h,size=54+pixelBytes,buf=new ArrayBuffer(size),v=new DataView(buf);
-    v.setUint8(0,66);v.setUint8(1,77);v.setUint32(2,size,true);v.setUint32(10,54,true);v.setUint32(14,40,true);v.setInt32(18,w,true);v.setInt32(22,h,true);v.setUint16(26,1,true);v.setUint16(28,24,true);v.setUint32(34,pixelBytes,true);
-    let o=54;for(let y=h-1;y>=0;y--){for(let x=0;x<w;x++){const i=(y*w+x)*4;v.setUint8(o++,data[i+2]);v.setUint8(o++,data[i+1]);v.setUint8(o++,data[i]);}while((o-54)%row)o++;}
-    return new Blob([buf],{type:"image/bmp"});
-  };
-  const tiffBlob=async(canvas,color)=>{
-    let utif=window.UTIF;
-    if(!utif){for(const src of ["https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js","https://unpkg.com/utif@3.1.0/UTIF.min.js"]){try{await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)});if(window.UTIF){utif=window.UTIF;break;}}catch{}}}
-    if(!utif)throw Error("TIFF encoder could not load. Check your connection and try again.");
-    const flat=flattenedCanvas(canvas,color),ctx=flat.getContext("2d"),rgba=ctx.getImageData(0,0,flat.width,flat.height).data;
-    return new Blob([utif.encodeImage(rgba,flat.width,flat.height)],{type:"image/tiff"});
-  };
-  const gifBlob=async(canvas,color)=>{
-    const mod=await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm");
-    const {GIFEncoder,quantize,applyPalette}=mod;
-    const flat=flattenedCanvas(canvas,color),ctx=flat.getContext("2d"),rgba=ctx.getImageData(0,0,flat.width,flat.height).data;
-    const palette=quantize(rgba,256),index=applyPalette(rgba,palette),gif=GIFEncoder();
-    gif.writeFrame(index,flat.width,flat.height,{palette,delay:0});
-    gif.finish();return new Blob([gif.bytes()],{type:"image/gif"});
-  };
-  const icoBlob=async(canvas)=>{
-    const scale=Math.min(1,256/canvas.width,256/canvas.height),w=Math.max(1,Math.round(canvas.width*scale)),h=Math.max(1,Math.round(canvas.height*scale));
-    const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(canvas,0,0,w,h);
-    const png=await canvasBlob(c,"image/png"),bytes=new Uint8Array(await png.arrayBuffer()),header=new ArrayBuffer(22),v=new DataView(header);
-    v.setUint16(0,0,true);v.setUint16(2,1,true);v.setUint16(4,1,true);v.setUint8(6,w===256?0:w);v.setUint8(7,h===256?0:h);v.setUint8(8,0);v.setUint8(9,0);v.setUint16(10,1,true);v.setUint16(12,32,true);v.setUint32(14,bytes.length,true);v.setUint32(18,22,true);
-    return new Blob([header,bytes],{type:"image/x-icon"});
-  };
-  download.addEventListener("click",async()=>{
-    if(!resultCanvas)return;download.disabled=true;setStatus("Preparing "+format.options[format.selectedIndex].text+" export…");
-    try{
-      const f=format.value,color=bgColor.value,q=Number(quality.value);let blob,ext;
-      if(f==="png"){blob=await canvasBlob(resultCanvas,"image/png");ext="png";}
-      else if(f==="jpeg"){blob=await canvasBlob(flattenedCanvas(resultCanvas,color),"image/jpeg",q);ext="jpg";}
-      else if(f==="webp"){blob=await canvasBlob(resultCanvas,"image/webp",q);if(blob.type!=="image/webp")throw Error("WebP export is not supported by this browser.");ext="webp";}
-      else if(f==="bmp"){blob=bmpBlob(resultCanvas,color);ext="bmp";}
-      else if(f==="tiff"){blob=await tiffBlob(resultCanvas,color);ext="tiff";}
-      else if(f==="gif"){blob=await gifBlob(resultCanvas,color);ext="gif";}
-      else if(f==="avif"){blob=await canvasBlob(resultCanvas,"image/avif",q);if(blob.type!=="image/avif")throw Error("AVIF export is not supported by this browser. Try PNG or WebP.");ext="avif";}
-      else if(f==="ico"){blob=await icoBlob(resultCanvas);ext="ico";}
-      if(!blob)throw Error("Could not create the selected image format.");
-      const url=URL.createObjectURL(blob),a=make("a");a.href=url;a.download=(sourceFile.name.replace(/\.[^.]+$/,"")||"image")+"-no-background."+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
-      setStatus("Downloaded "+ext.toUpperCase()+" · "+(blob.size/1024).toFixed(1)+" KB · "+resultCanvas.width+" × "+resultCanvas.height+" px.");
-    }catch(error){setStatus(error.message||"Could not export this format.");}
-    finally{download.disabled=false;}
-  });
-  clear.addEventListener("click",()=>{reset();file.value="";setStatus("Cleared. Choose another image to begin.");});
-  updateFormat();
-  checkAVIF().then(ok=>{avifSupported=ok;const option=[...format.options].find(x=>x.value==="avif");if(option&&!ok){option.disabled=true;option.textContent="AVIF · not supported in this browser";} });
-  window.addEventListener("beforeunload",releaseSource,{once:true});
+export async function backgroundRemoverTool({controls,status}){
+ const el=(tag,attrs={})=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs))k==="text"?n.textContent=v:n[k]=v;return n};
+ const style=(n,css)=>(n.style.cssText=css,n);
+ const root=style(el("div"),"display:grid;gap:14px;width:100%;max-width:860px");
+ const note=style(el("p",{text:"AI-powered subject detection for people, products and everyday objects. Processing runs in your browser; your photo is not uploaded. The first use downloads an AI model. Choose a smaller model for limited-memory phones or a larger model for better edge quality. Model files may be cached by your browser."}),"margin:0;color:#718078;font-size:12px;line-height:1.65");
+ root.append(note);
+ const file=el("input",{type:"file",accept:"image/jpeg,image/png,image/webp,image/bmp"});
+ style(file,"width:100%;padding:12px;border:1px solid #dfe7df;border-radius:6px;background:#fff");
+ root.append(file);
+ const tip=style(el("p",{text:"Mobile mode is selected automatically on phones. For smoother processing on a 4 GB device, use a photo under 15 MB and close other heavy tabs first."}),"margin:0;color:#718078;font-size:11px;line-height:1.6");
+ root.append(tip);
+ const controlsRow=style(el("div"),"display:flex;gap:9px;flex-wrap:wrap;align-items:center");
+ const quality=el("select");quality.add(new Option("Mobile · 1280 px","mobile"));quality.add(new Option("Standard · 2000 px","standard"));quality.value=(matchMedia("(max-width: 700px)").matches||((navigator.deviceMemory||4)<=4))?"mobile":"standard";
+ const model=el("select");model.add(new Option("Balanced AI · recommended","isnet_fp16"));model.add(new Option("Best edge quality · larger model","isnet"));model.add(new Option("Smallest · lower memory","isnet_quint8"));model.value="isnet_fp16";
+ style(model,"padding:10px;border:1px solid #dfe7df;border-radius:6px;background:#fff;max-width:100%");
+ style(quality,"padding:10px;border:1px solid #dfe7df;border-radius:6px;background:#fff;max-width:100%");
+ const fmt=el("select");[["image/png","PNG · transparent"],["image/webp","WebP · transparent"]].forEach(([v,t])=>fmt.add(new Option(t,v)));
+ style(fmt,"padding:10px;border:1px solid #dfe7df;border-radius:6px;background:#fff;max-width:100%");
+ controlsRow.append(quality,model,fmt);root.append(controlsRow);
+ const cleanupRow=style(el("div"),"display:grid;gap:6px;padding:10px 12px;border:1px solid #dfe7df;border-radius:7px;background:#fbfcfa");
+ const cleanupLabel=style(el("label",{text:"Edge / shadow cleanup: 22"}),"font-size:12px;font-weight:750");
+ const cleanup=el("input",{type:"range",min:"0",max:"90",step:"1",value:"22"});style(cleanup,"width:100%;accent-color:#176b4a");
+ const cleanupHelp=style(el("small",{text:"Raises the transparency cutoff to remove faint leftover background. Higher values can also trim fine hair or soft edges."}),"color:#718078;font-size:11px;line-height:1.5");
+ cleanup.oninput=()=>cleanupLabel.textContent="Edge / shadow cleanup: "+cleanup.value;
+ cleanupRow.append(cleanupLabel,cleanup,cleanupHelp);root.append(cleanupRow);
+ const actions=style(el("div"),"display:flex;gap:8px;flex-wrap:wrap");
+ const button=t=>style(el("button",{type:"button",text:t}),"padding:11px 16px;border:0;border-radius:6px;background:#176b4a;color:white;font-weight:800;font-size:12px;cursor:pointer");
+ const run=button("Remove Background"),save=button("Download Transparent PNG"),clear=button("Clear");
+ save.disabled=true;style(save,"padding:11px 16px;border:0;border-radius:6px;background:#176b4a;color:white;font-weight:800;font-size:12px;cursor:pointer;opacity:.55");actions.append(run,save,clear);root.append(actions);
+ const previews=style(el("div"),"display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px");
+ const areas=[];
+ for(const title of ["Original image","AI background removed"]){
+  const card=style(el("div"),"border:1px solid #dfe7df;border-radius:7px;padding:10px;min-width:0");
+  card.append(style(el("b",{text:title}),"font-size:12px;display:block;margin-bottom:8px"));
+  const area=style(el("div"),"min-height:150px;display:grid;place-items:center;overflow:hidden;border-radius:4px;background-color:#f3f5f1;background-image:linear-gradient(45deg,#e4e9e4 25%,transparent 25%),linear-gradient(-45deg,#e4e9e4 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4e9e4 75%),linear-gradient(-45deg,transparent 75%,#e4e9e4 75%);background-size:18px 18px");
+  card.append(area);previews.append(card);areas.push(area);
+ }
+ root.append(previews);controls.append(root);
+ let source=null,outputBlob=null,originalUrl=null,resultUrl=null,busy=false;
+ const say=t=>status.textContent=t;
+ const show=(area,url)=>{const img=el("img",{src:url,alt:"Background removal preview"});style(img,"display:block;width:100%;height:auto;max-height:520px;object-fit:contain");area.replaceChildren(img)};
+ const revoke=()=>{if(originalUrl)URL.revokeObjectURL(originalUrl);if(resultUrl)URL.revokeObjectURL(resultUrl);originalUrl=resultUrl=null};
+ const setBusy=v=>{busy=v;run.disabled=v;clear.disabled=v;file.disabled=v;quality.disabled=v;model.disabled=v;fmt.disabled=v;run.style.opacity=v?".6":"1";};
+ quality.onchange=()=>{if(file.files?.[0])file.onchange();};
+ file.onchange=async()=>{
+  outputBlob=null;save.disabled=true;save.style.opacity=".55";revoke();areas.forEach(a=>a.replaceChildren());
+  source=file.files?.[0];if(!source)return;
+  if(source.size>15*1024*1024){file.value="";source=null;return say("This image is over 15 MB. Please choose a smaller image for mobile safety.");}
+  try{
+   const bmp=await createImageBitmap(source);
+   if(bmp.width*bmp.height>50000000){bmp.close();throw Error("This image is over 50 megapixels. Resize it before uploading.");}
+   const max=quality.value==="mobile"?1280:2000,scale=Math.min(1,max/Math.max(bmp.width,bmp.height));
+   const c=el("canvas");c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));
+   const cx=c.getContext("2d");cx.drawImage(bmp,0,0,c.width,c.height);bmp.close();
+   const prepared=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error("Could not prepare this image.")),"image/jpeg",.92));
+   source=prepared;originalUrl=URL.createObjectURL(prepared);show(areas[0],originalUrl);
+   say("Image ready ("+c.width+" × "+c.height+"). Press Remove Background. The first run downloads the AI model.");
+  }catch(e){source=null;file.value="";say(e.message||"Could not open this image.");}
+ };
+ run.onclick=async()=>{
+  if(busy)return;if(!source)return say("Choose an image first.");
+  setBusy(true);outputBlob=null;save.disabled=true;save.style.opacity=".55";areas[1].replaceChildren();
+  say("Loading the compact AI engine. First use may take a little longer while the model downloads…");
+  try{
+   const mod=await import("https://esm.sh/@imgly/background-removal@1.7.0");
+   const remove=mod.default||mod.imglyRemoveBackground||mod.removeBackground;
+   if(typeof remove!=="function")throw Error("The AI engine could not be loaded. Please refresh and try again.");
+   const config={
+    model:model.value,
+    device:"cpu",
+    proxyToWorker:true,
+    output:{format:fmt.value,quality:.92},
+    progress:(key,current,total)=>{
+     if(total>0){const pct=Math.max(0,Math.min(100,Math.round(current/total*100)));say((/model/i.test(key)?"Downloading AI model":"Preparing AI engine")+" · "+pct+"% — keep this tab open.");}
+    }
+   };
+   say("AI is analysing the subject and separating it from the background…");
+   const blob=await remove(source,config);
+   if(!(blob instanceof Blob)||blob.size<100)throw Error("The AI engine returned an invalid result. Your original image is unchanged.");
+   say("Cleaning faint background pixels and edge shadows…");
+   const processed=await createImageBitmap(blob);
+   const canvas=el("canvas");canvas.width=processed.width;canvas.height=processed.height;
+   const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(processed,0,0);processed.close();
+   const pixels=context.getImageData(0,0,canvas.width,canvas.height),cutoff=Number(cleanup.value);
+   if(cutoff>0){for(let i=3;i<pixels.data.length;i+=4){const a=pixels.data[i];pixels.data[i]=a<=cutoff?0:Math.min(255,Math.round((a-cutoff)*255/(255-cutoff)));}}
+   context.putImageData(pixels,0,0);
+   outputBlob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("Could not prepare the cleaned image.")),fmt.value,.98));
+   resultUrl=URL.createObjectURL(outputBlob);show(areas[1],resultUrl);
+   save.disabled=false;save.style.opacity="1";save.textContent="Download "+(fmt.value==="image/webp"?"WebP":"PNG");
+   say("Background removal finished. Review the preview before downloading. Fine hair and very similar foreground/background colours may still need manual editing.");
+  }catch(e){
+   outputBlob=null;save.disabled=true;save.style.opacity=".55";
+   const m=String(e?.message||e||"");
+   say(/memory|allocate|out of memory/i.test(m)?"This phone/browser ran out of memory. Try Mobile mode, a smaller image, and close other tabs before retrying.":("Background removal failed: "+(m.slice(0,220)||"Please check your connection and try again.")));
+  }finally{setBusy(false);}
+ };
+ save.onclick=()=>{
+  if(!outputBlob)return;
+  const ext=fmt.value==="image/webp"?"webp":"png",name=(file.files?.[0]?.name||"image").replace(/\.[^.]+$/,"");
+  const a=el("a",{href:resultUrl,download:name+"-background-removed."+ext});document.body.append(a);a.click();a.remove();
+  say("Download started. Your original image remains unchanged.");
+ };
+ clear.onclick=()=>{outputBlob=null;source=null;file.value="";revoke();areas.forEach(a=>a.replaceChildren());save.disabled=true;save.style.opacity=".55";say("Cleared. Choose another image.");};
 }
