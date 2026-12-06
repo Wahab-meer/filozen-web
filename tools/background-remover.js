@@ -118,6 +118,8 @@ export async function backgroundRemoverTool({ controls, status }) {
   process.addEventListener("click",async()=>{
     if(!sourceFile){setStatus("Choose an image first.");return;}
     process.disabled=true;download.disabled=true;timedOut=false;
+    showProcessing();
+    setStatus("Preparing your image…");
     try{
       const ai=await loadModel();setStatus("Preparing image for AI processing…");
       const raw=await ai.RawImage.read(sourceFile);
