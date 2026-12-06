@@ -108,7 +108,17 @@ export async function backgroundRemoverTool({ controls, status }) {
   };
   const loadEngine = () => {
     if (!modulePromise) {
-      modulePromise = import("https://esm.sh/@bg0/browser@0.1.2").catch((error) => {
+      modulePromise = (async () => {
+        try {
+          return await import("https://esm.sh/@bg0/browser@0.1.2");
+        } catch {
+          try {
+            return await import("https://cdn.jsdelivr.net/npm/@bg0/browser@0.1.2/+esm");
+          } catch {
+            throw new Error("The AI engine could not load. Check your internet connection and try again.");
+          }
+        }
+      })().catch((error) => {
         modulePromise = null;
         throw error;
       });
@@ -145,7 +155,7 @@ export async function backgroundRemoverTool({ controls, status }) {
     setBusy(true);
     fill.style.width = "3%";
     progressText.textContent = "Starting the AI engine…";
-    progressMeta.textContent = "The first run downloads the model (about 94 MB). It is cached in your browser for later visits.";
+    progressMeta.textContent = "The first run downloads the model (about 94 MiB (about 99 MB)). It is cached in your browser for later visits.";
     say("Preparing your image…");
 
     try {
