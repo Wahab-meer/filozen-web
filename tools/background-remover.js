@@ -108,13 +108,14 @@ export async function backgroundRemoverTool({ controls, status }) {
   };
   process.addEventListener("click",async()=>{
     if(!sourceFile){setStatus("Choose an image first.");return;}
-    process.disabled=true;download.disabled=true;
+    process.disabled=true;download.disabled=true;timedOut=false;
     try{
       const ai=await loadModel();setStatus("Preparing image for AI processing…");
       const raw=await ai.RawImage.read(sourceFile);
       const {pixel_values}=await ai.processor(raw);
       setStatus("AI is detecting the subject and creating a background mask…");
-      const inferenceStarted=Date.now();\n      setStatus("Running AI on your device… This usually depends on your phone or computer. Please keep this tab open.");\n      const prediction=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("AI processing is taking too long on this device. The model may be too heavy for its available memory or processor. Refresh this page before trying again, and use a smaller image or a device with WebGPU support.")),120000);ai.model({input_image:pixel_values}).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
+      const inferenceStarted=Date.now();
+      setStatus("Running AI on your device… This usually depends on your phone or computer. Please keep this tab open.");\n      const prediction=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("AI processing is taking too long on this device. The model may be too heavy for its available memory or processor. Refresh this page before trying again, and use a smaller image or a device with WebGPU support.")),120000);ai.model({input_image:pixel_values}).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
       const tensor=prediction.logits||prediction.output_image||prediction.output;
       if(!tensor)throw Error("The AI model finished but returned no mask. Please try another image. If this repeats, report the browser and device.");
       const mask=ai.RawImage.fromTensor(tensor[0].sigmoid().mul(255).to("uint8")).resize(raw.width,raw.height);
@@ -127,8 +128,8 @@ export async function backgroundRemoverTool({ controls, status }) {
       for(let i=0;i<raw.width*raw.height;i++)pixels.data[i*4+3]=Math.round(pixels.data[i*4+3]*maskData[i]/255);
       ctx.putImageData(pixels,0,0);resultCanvas=result;drawPreview(afterArea,result);download.disabled=false;
       setStatus("Background removed · "+raw.width+" × "+raw.height+" px · Ready in "+((Date.now()-inferenceStarted)/1000).toFixed(1)+" seconds. Choose a format and download.");
-    }catch(error){setStatus(error.message||"Background removal failed. Try a smaller image or another browser.");}
-    finally{process.disabled=false;}
+    }catch(error){setStatus(error.message||"Background removal failed. Try a smaller image or another browser.");if((error.message||"").includes("taking too long")){timedOut=true;process.textContent="Refresh page to retry";}}
+    finally{process.disabled=timedOut;}
   });
   const canvasBlob=(canvas,type,q)=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("This browser could not export the selected format.")),type,q));
   const flattenedCanvas=(canvas,color)=>{const c=document.createElement("canvas");c.width=canvas.width;c.height=canvas.height;const ctx=c.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(canvas,0,0);return c;};
