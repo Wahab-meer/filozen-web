@@ -18,10 +18,8 @@ export function qrCodeTool({ controls, status }) {
     .filozen-qr-workspace select,.filozen-qr-workspace input:not([type=checkbox]):not([type=color]),.filozen-qr-workspace textarea{width:100%!important;min-height:44px!important;padding:11px 13px!important;border:1px solid #d7e3d9!important;border-radius:10px!important;background:#fff!important;color:#20392b!important;font:500 13px 'DM Sans',sans-serif!important;box-shadow:0 1px 2px rgba(25,55,40,.03);transition:border-color .18s,box-shadow .18s}
     .filozen-qr-workspace textarea{min-height:92px!important;line-height:1.6!important;resize:vertical}
     .filozen-qr-workspace select:focus,.filozen-qr-workspace input:focus,.filozen-qr-workspace textarea:focus{outline:0!important;border-color:#39865b!important;box-shadow:0 0 0 4px rgba(57,134,91,.11)!important}
-    .filozen-qr-workspace>label:first-of-type{max-width:100%;margin:0 0 2px!important;padding:12px 14px!important;border:1px solid #cfe4d4!important;border-left:5px solid #176b4a!important;border-radius:11px!important;background:linear-gradient(100deg,#eaf6ed 0%,#f5fbf5 72%,#fff 100%)!important;box-shadow:0 3px 10px rgba(23,59,44,.06)!important}
-    .panel.active .controls .filozen-qr-workspace>label:first-of-type{font-size:14px!important;font-weight:850!important;line-height:1.35!important;letter-spacing:-.15px!important;color:#176b4a!important;gap:8px!important}
-    .panel.active .controls .filozen-qr-workspace>label:first-of-type select{min-height:44px!important;border:1px solid #d7e3d9!important;border-radius:10px!important;background:#fff!important;color:#20392b!important;font-size:13px!important;font-weight:600!important;padding:11px 13px!important;box-shadow:0 1px 2px rgba(25,55,40,.03)!important}
-    .panel.active .controls .filozen-qr-workspace>label:first-of-type select:focus{outline:3px solid rgba(57,134,91,.16)!important;outline-offset:2px!important}
+    .filozen-qr-workspace>label:first-of-type{max-width:360px;margin:0 0 2px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+    .filozen-qr-workspace>label:first-of-type>span{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 10px;border-radius:6px;background:#176b4a;color:#fff;font-size:11px;font-weight:800;line-height:1.35;letter-spacing:.1px;box-shadow:0 2px 5px rgba(23,107,74,.18)}
     .filozen-qr-workspace>div:nth-of-type(2),.filozen-qr-workspace>div:nth-of-type(3){background:#f8faf7;border:1px solid #e3ebe3;border-radius:13px;padding:15px}
     .filozen-qr-workspace input[type=color]{width:100%!important;height:44px!important;border:1px solid #dce7dd!important;border-radius:9px!important;padding:4px!important;background:#fff!important}
     .filozen-qr-workspace input[type=checkbox]{width:17px;height:17px;accent-color:#176b4a}
@@ -39,7 +37,9 @@ export function qrCodeTool({ controls, status }) {
   `;
   wrap.append(polish);
   const intro = style(el("p", {text:"Create a free static QR code for a link, text, Wi-Fi network, email, phone number or SMS. Your content is processed in this browser."}), "margin:0;color:#718078;font-size:12px;line-height:1.6");
-  const typeLabel = style(el("label", {text:"QR code type"}), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
+  const typeLabel = style(el("label"), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
+  const typeHeading = el("span", {text:"QR code type"});
+  typeLabel.append(typeHeading);
   const type = style(el("select"),"width:100%;border:1px solid #dfe7df;border-radius:5px;padding:10px;background:#fff;color:#17251f;font:12px DM Sans,sans-serif");
   [["url","Website URL"],["text","Plain text"],["wifi","Wi-Fi network"],["email","Email"],["phone","Phone number"],["sms","SMS message"]].forEach(([v,n])=>type.add(new Option(n,v)));
   typeLabel.append(type);
