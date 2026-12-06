@@ -75,7 +75,24 @@ export async function imageCropTool({ controls, status }) {
   let objectUrl = null;
   let scale = 1;
 
-  controls.append(upload, fileInput, preview, fields, help, cropButton, resultPanel);
+  const uploadStep = make('section');
+  uploadStep.style.cssText = 'display:grid;gap:9px';
+  const uploadHeading = make('strong', { text: '1. Upload your image' });
+  uploadHeading.style.cssText = 'font-size:14px;color:#173b2c';
+  const processStep = make('section');
+  processStep.style.cssText = 'display:none;gap:12px';
+  const processHeading = make('strong', { text: '2. Set crop area and process' });
+  processHeading.style.cssText = uploadHeading.style.cssText;
+  const resultHeading = make('strong', { text: '3. Preview and download your cropped image' });
+  resultHeading.style.cssText = uploadHeading.style.cssText;
+  uploadStep.append(uploadHeading, upload, fileInput);
+  processStep.append(processHeading, preview, fields, help, cropButton);
+  controls.append(uploadStep, processStep, resultPanel);
+  preview.hidden = true;
+  fields.hidden = true;
+  help.hidden = true;
+  cropButton.hidden = true;
+  resultPanel.append(resultHeading);
 
   const redraw = () => {
     if (!original.naturalWidth) return;
@@ -120,6 +137,8 @@ export async function imageCropTool({ controls, status }) {
       y.value = 0;
       width.value = original.naturalWidth;
       height.value = original.naturalHeight;
+      processStep.style.display = 'grid';
+      preview.hidden = false; fields.hidden = false; help.hidden = false; cropButton.hidden = false;
       redraw();
     };
     original.onerror = () => setStatus('This image could not be opened by your browser. Try JPG, PNG or WebP.');
