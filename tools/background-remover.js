@@ -2,7 +2,7 @@ export async function backgroundRemoverTool({controls,status}){
  const el=(tag,attrs={})=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs))k==="text"?n.textContent=v:n[k]=v;return n};
  const style=(n,css)=>(n.style.cssText=css,n);
  const root=style(el("div"),"display:grid;gap:14px;width:100%;max-width:860px");
- const note=style(el("p",{text:"AI-powered subject detection for people, products and everyday objects. Processing runs in your browser; your photo is not uploaded. The first use downloads a compact AI model (about 40 MB), which your browser may cache for later visits."}),"margin:0;color:#718078;font-size:12px;line-height:1.65");
+ const note=style(el("p",{text:"AI-powered subject detection for people, products and everyday objects. Processing runs in your browser; your photo is not uploaded. The first use downloads an AI model. Choose a smaller model for limited-memory phones or a larger model for better edge quality. Model files may be cached by your browser."}),"margin:0;color:#718078;font-size:12px;line-height:1.65");
  root.append(note);
  const file=el("input",{type:"file",accept:"image/jpeg,image/png,image/webp,image/bmp"});
  style(file,"width:100%;padding:12px;border:1px solid #dfe7df;border-radius:6px;background:#fff");
@@ -10,11 +10,19 @@ export async function backgroundRemoverTool({controls,status}){
  const tip=style(el("p",{text:"Mobile mode is selected automatically on phones. For smoother processing on a 4 GB device, use a photo under 15 MB and close other heavy tabs first."}),"margin:0;color:#718078;font-size:11px;line-height:1.6");
  root.append(tip);
  const controlsRow=style(el("div"),"display:flex;gap:9px;flex-wrap:wrap;align-items:center");
- const quality=el("select");quality.add(new Option("Mobile · lower memory","mobile"));quality.add(new Option("Standard · larger image","standard"));quality.value=(matchMedia("(max-width: 700px)").matches||((navigator.deviceMemory||4)<=4))?"mobile":"standard";
+ const quality=el("select");quality.add(new Option("Mobile · 1280 px","mobile"));quality.add(new Option("Standard · 2000 px","standard"));quality.value=(matchMedia("(max-width: 700px)").matches||((navigator.deviceMemory||4)<=4))?"mobile":"standard";
+ const model=el("select");model.add(new Option("Balanced AI · recommended","isnet_fp16"));model.add(new Option("Best edge quality · larger model","isnet"));model.add(new Option("Smallest · lower memory","isnet_quint8"));model.value="isnet_fp16";
+ style(model,"padding:10px;border:1px solid #dfe7df;border-radius:6px;background:#fff;max-width:100%");
  style(quality,"padding:10px;border:1px solid #dfe7df;border-radius:6px;background:#fff;max-width:100%");
  const fmt=el("select");[["image/png","PNG · transparent"],["image/webp","WebP · transparent"]].forEach(([v,t])=>fmt.add(new Option(t,v)));
  style(fmt,"padding:10px;border:1px solid #dfe7df;border-radius:6px;background:#fff;max-width:100%");
- controlsRow.append(quality,fmt);root.append(controlsRow);
+ controlsRow.append(quality,model,fmt);root.append(controlsRow);
+ const cleanupRow=style(el("div"),"display:grid;gap:6px;padding:10px 12px;border:1px solid #dfe7df;border-radius:7px;background:#fbfcfa");
+ const cleanupLabel=style(el("label",{text:"Edge / shadow cleanup: 22"}),"font-size:12px;font-weight:750");
+ const cleanup=el("input",{type:"range",min:"0",max:"90",step:"1",value:"22"});style(cleanup,"width:100%;accent-color:#176b4a");
+ const cleanupHelp=style(el("small",{text:"Raises the transparency cutoff to remove faint leftover background. Higher values can also trim fine hair or soft edges."}),"color:#718078;font-size:11px;line-height:1.5");
+ cleanup.oninput=()=>cleanupLabel.textContent="Edge / shadow cleanup: "+cleanup.value;
+ cleanupRow.append(cleanupLabel,cleanup,cleanupHelp);root.append(cleanupRow);
  const actions=style(el("div"),"display:flex;gap:8px;flex-wrap:wrap");
  const button=t=>style(el("button",{type:"button",text:t}),"padding:11px 16px;border:0;border-radius:6px;background:#176b4a;color:white;font-weight:800;font-size:12px;cursor:pointer");
  const run=button("Remove Background"),save=button("Download Transparent PNG"),clear=button("Clear");
@@ -32,7 +40,7 @@ export async function backgroundRemoverTool({controls,status}){
  const say=t=>status.textContent=t;
  const show=(area,url)=>{const img=el("img",{src:url,alt:"Background removal preview"});style(img,"display:block;width:100%;height:auto;max-height:520px;object-fit:contain");area.replaceChildren(img)};
  const revoke=()=>{if(originalUrl)URL.revokeObjectURL(originalUrl);if(resultUrl)URL.revokeObjectURL(resultUrl);originalUrl=resultUrl=null};
- const setBusy=v=>{busy=v;run.disabled=v;clear.disabled=v;file.disabled=v;quality.disabled=v;fmt.disabled=v;run.style.opacity=v?".6":"1";};
+ const setBusy=v=>{busy=v;run.disabled=v;clear.disabled=v;file.disabled=v;quality.disabled=v;model.disabled=v;fmt.disabled=v;run.style.opacity=v?".6":"1";};
  quality.onchange=()=>{if(file.files?.[0])file.onchange();};
  file.onchange=async()=>{
   outputBlob=null;save.disabled=true;save.style.opacity=".55";revoke();areas.forEach(a=>a.replaceChildren());
@@ -58,7 +66,7 @@ export async function backgroundRemoverTool({controls,status}){
    const remove=mod.default||mod.imglyRemoveBackground||mod.removeBackground;
    if(typeof remove!=="function")throw Error("The AI engine could not be loaded. Please refresh and try again.");
    const config={
-    model:"isnet_quint8",
+    model:model.value,
     device:"cpu",
     proxyToWorker:true,
     output:{format:fmt.value,quality:.92},
@@ -69,7 +77,15 @@ export async function backgroundRemoverTool({controls,status}){
    say("AI is analysing the subject and separating it from the background…");
    const blob=await remove(source,config);
    if(!(blob instanceof Blob)||blob.size<100)throw Error("The AI engine returned an invalid result. Your original image is unchanged.");
-   outputBlob=blob;resultUrl=URL.createObjectURL(blob);show(areas[1],resultUrl);
+   say("Cleaning faint background pixels and edge shadows…");
+   const processed=await createImageBitmap(blob);
+   const canvas=el("canvas");canvas.width=processed.width;canvas.height=processed.height;
+   const context=canvas.getContext("2d",{willReadFrequently:true});context.drawImage(processed,0,0);processed.close();
+   const pixels=context.getImageData(0,0,canvas.width,canvas.height),cutoff=Number(cleanup.value);
+   if(cutoff>0){for(let i=3;i<pixels.data.length;i+=4){const a=pixels.data[i];pixels.data[i]=a<=cutoff?0:Math.min(255,Math.round((a-cutoff)*255/(255-cutoff)));}}
+   context.putImageData(pixels,0,0);
+   outputBlob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("Could not prepare the cleaned image.")),fmt.value,.98));
+   resultUrl=URL.createObjectURL(outputBlob);show(areas[1],resultUrl);
    save.disabled=false;save.style.opacity="1";save.textContent="Download "+(fmt.value==="image/webp"?"WebP":"PNG");
    say("Background removal finished. Review the preview before downloading. Fine hair and very similar foreground/background colours may still need manual editing.");
   }catch(e){
