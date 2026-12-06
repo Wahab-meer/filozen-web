@@ -109,15 +109,24 @@ export async function backgroundRemoverTool({ controls, status }) {
   const loadEngine = () => {
     if (!modulePromise) {
       modulePromise = (async () => {
-        try {
-          return await import("https://esm.sh/@bg0/browser@0.1.1");
-        } catch {
+        const sources = [
+          "https://esm.sh/@bg0/browser@0.1.1?bundle",
+          "https://cdn.jsdelivr.net/npm/@bg0/browser@0.1.1/+esm",
+          "https://unpkg.com/@bg0/browser@0.1.1?module",
+        ];
+        const failures = [];
+        for (const source of sources) {
           try {
-            return await import("https://cdn.jsdelivr.net/npm/@bg0/browser@0.1.1/+esm");
-          } catch {
-            throw new Error("The AI engine could not load. Check your internet connection and try again.");
+            const api = await import(source);
+            if (typeof api.removeBackground !== "function") {
+              throw new Error("The package loaded but removeBackground() was not exported.");
+            }
+            return api;
+          } catch (error) {
+            failures.push(source + " → " + (error?.message || String(error)));
           }
         }
+        throw new Error("AI engine download failed from all available CDNs. " + failures.join(" | "));
       })().catch((error) => {
         modulePromise = null;
         throw error;
