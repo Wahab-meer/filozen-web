@@ -114,7 +114,7 @@ export async function backgroundRemoverTool({ controls, status }) {
       const raw=await ai.RawImage.read(sourceFile);
       const {pixel_values}=await ai.processor(raw);
       setStatus("AI is detecting the subject and creating a background mask…");
-      const inferenceStarted=Date.now();\n      setStatus("Running AI on your device… This usually depends on your phone or computer. Please keep this tab open.");\n      const prediction=await Promise.race([ai.model({input_image:pixel_values}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("AI processing is taking too long on this device. The model may be too heavy for its available memory or processor. Refresh this page and try a smaller image, or use a device with WebGPU support.")),120000))]);
+      const inferenceStarted=Date.now();\n      setStatus("Running AI on your device… This usually depends on your phone or computer. Please keep this tab open.");\n      const prediction=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("AI processing is taking too long on this device. The model may be too heavy for its available memory or processor. Refresh this page before trying again, and use a smaller image or a device with WebGPU support.")),120000);ai.model({input_image:pixel_values}).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
       const tensor=prediction.logits||prediction.output_image||prediction.output;
       if(!tensor)throw Error("The AI model finished but returned no mask. Please try another image. If this repeats, report the browser and device.");
       const mask=ai.RawImage.fromTensor(tensor[0].sigmoid().mul(255).to("uint8")).resize(raw.width,raw.height);
