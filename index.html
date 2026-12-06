@@ -77,6 +77,24 @@ details{border-radius:6px;border-color:#dfe7df}footer{border-color:#dfe7df}
 .tool[hidden]{display:none!important}.no-results{display:none;padding:22px;border:1px dashed #cbd8ce;border-radius:7px;color:#718078;font-size:12px}.no-results.show{display:block}
 @media(max-width:720px){main{padding:14px 14px 38px}.mobile-nav{gap:3px;flex-wrap:wrap}.mobile-nav:before{width:100%;margin-bottom:7px}.hero{border-radius:7px;min-height:0;padding:27px 20px}.tools{grid-template-columns:1fr 1fr}.tool{padding:65px 13px 14px;min-height:160px}.tool-top{left:13px;top:13px}.tool h3{margin-top:5px}.categories{grid-template-columns:1fr 1fr}.topbar{margin-bottom:15px}}
 @media(max-width:430px){.tools{grid-template-columns:1fr}.tool{min-height:130px;padding:16px 14px 14px 66px}.tool-top{left:13px;top:16px}.categories{grid-template-columns:1fr 1fr}.searchbox button{padding:11px 10px;font-size:11px}}
+
+/* Polished tool workspace */
+.panel.active{background:linear-gradient(145deg,#ffffff 0%,#f8fbf8 100%);border:1px solid #d9e6dc;box-shadow:0 18px 48px rgba(20,55,35,.09);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.panel.active .controls{gap:14px}
+.panel.active .controls>section{border:1px solid #e2ebe4;border-radius:14px;padding:16px;background:linear-gradient(145deg,#fff,#f8fbf9);box-shadow:0 5px 18px rgba(23,59,44,.035)}
+.panel.active .controls input:not([type=checkbox]):not([type=range]),.panel.active .controls select{min-height:42px;border:1px solid #d7e3da;border-radius:10px;padding:10px 13px;background:#fff;color:#20392b;font:600 13px inherit;outline:none;transition:border-color .18s,box-shadow .18s}
+.panel.active .controls input:focus,.panel.active .controls select:focus{border-color:#39865b;box-shadow:0 0 0 3px rgba(57,134,91,.13)}
+.panel.active .controls label{font-size:12px;font-weight:700;color:#385545;gap:9px!important}
+.panel.active .controls input[type=range]{accent-color:#23804f;cursor:pointer}
+.panel.active .controls input[type=checkbox]{width:17px;height:17px;accent-color:#23804f}
+.panel.active .action{min-height:44px;padding:12px 20px;border:1px solid #17643d;border-radius:11px;background:linear-gradient(135deg,#218653,#17643d);color:#fff;font-size:13px;font-weight:800;letter-spacing:.1px;box-shadow:0 7px 16px rgba(23,100,61,.2);transition:transform .18s,box-shadow .18s,filter .18s}
+.panel.active .action:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 10px 22px rgba(23,100,61,.25)}
+.panel.active .action:active{transform:translateY(0);box-shadow:0 3px 8px rgba(23,100,61,.16)}
+.panel.active .action:disabled{opacity:.48;cursor:not-allowed;transform:none;box-shadow:none}
+.panel.active .controls section strong{letter-spacing:-.2px}
+.panel.active .controls canvas,.panel.active .controls img{border-radius:10px}
+.panel.active .controls select{cursor:pointer}
+@media(max-width:520px){.panel.active{padding:14px;border-radius:14px}.panel.active .controls>section{padding:12px}.panel.active .controls .action{width:100%;justify-content:center}.panel.active .controls input:not([type=checkbox]):not([type=range]),.panel.active .controls select{max-width:100%;min-width:0}}
 </style></head>
 <body>
 <div class="layout">
@@ -192,9 +210,9 @@ async function imageTool(t){
  const options=document.createElement('div');options.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap';
  processStep.append(processHeading,options);controls.append(processStep);
  let q=null,qv=null,w=null,h=null,keep=null,fmt=null,loadedImage=null,selectedFile=null,originalUrl=null,resultUrl=null,resultBlob=null,resultName='';
- if(t==='compress'){const lab=document.createElement('label');lab.style.display='inline-flex';lab.style.alignItems='center';lab.style.gap='8px';lab.append('Quality');q=document.createElement('input');q.type='range';q.min='.1';q.max='.95';q.step='.05';q.value='.75';q.style.width='135px';qv=document.createElement('span');qv.textContent='75%';lab.append(q,qv);options.append(lab);q.addEventListener('input',()=>qv.textContent=Math.round(+q.value*100)+'%');fmt=await addFormatSelect('Output','image/webp');options.append(fmt.parentElement);fmt.addEventListener('change',()=>{const lossy=['image/jpeg','image/webp','image/avif'].includes(fmt.value);q.disabled=!lossy;qv.textContent=lossy?Math.round(+q.value*100)+'%':'Not used for '+fmt.options[fmt.selectedIndex].text;});}
+ if(t==='compress'){const lab=document.createElement('label');lab.style.display='inline-flex';lab.style.alignItems='center';lab.style.gap='8px';lab.append('Quality');q=document.createElement('input');q.type='range';q.min='.1';q.max='.95';q.step='.05';q.value='.75';q.style.width='135px';qv=document.createElement('span');qv.textContent='75%';lab.append(q,qv);options.append(lab);q.addEventListener('input',()=>qv.textContent=Math.round(+q.value*100)+'%');fmt=await addFormatSelect('Format','image/webp');options.append(fmt.parentElement);fmt.addEventListener('change',()=>{const lossy=['image/jpeg','image/webp','image/avif'].includes(fmt.value);q.disabled=!lossy;qv.textContent=lossy?Math.round(+q.value*100)+'%':'Not used for '+fmt.options[fmt.selectedIndex].text;});}
  if(t==='convert'){fmt=await addFormatSelect('Convert to','image/webp');options.append(fmt.parentElement)}
- if(t==='resize'){w=document.createElement('input');w.type='number';w.min='1';w.max='12000';w.placeholder='Width px';h=document.createElement('input');h.type='number';h.min='1';h.max='12000';h.placeholder='Height px';keep=document.createElement('input');keep.type='checkbox';keep.checked=true;let lab=document.createElement('label');lab.style.display='inline-flex';lab.style.gap='6px';lab.style.alignItems='center';lab.append(keep,document.createTextNode('Keep aspect ratio'));options.append(w,h,lab);fmt=await addFormatSelect('Output','image/png');options.append(fmt.parentElement);let hint=document.createElement('span');hint.className='field-help';hint.textContent='Up to 12,000 px per side and 50 megapixels per output.';processStep.append(hint);}
+ if(t==='resize'){w=document.createElement('input');w.type='number';w.min='1';w.max='12000';w.placeholder='Width px';h=document.createElement('input');h.type='number';h.min='1';h.max='12000';h.placeholder='Height px';keep=document.createElement('input');keep.type='checkbox';keep.checked=true;let lab=document.createElement('label');lab.style.display='inline-flex';lab.style.gap='6px';lab.style.alignItems='center';lab.append(keep,document.createTextNode('Keep aspect ratio'));options.append(w,h,lab);fmt=await addFormatSelect('Format','image/png');options.append(fmt.parentElement);let hint=document.createElement('span');hint.className='field-help';hint.textContent='Up to 12,000 px per side and 50 megapixels per output.';processStep.append(hint);}
  const process=document.createElement('button');process.type='button';process.className='action';process.textContent=t==='compress'?'2. Compress image':t==='resize'?'2. Resize image':'2. Convert image';process.disabled=true;processStep.append(process);
  const result=makeResultStage('3. Preview and download your result');controls.append(result.panel);
  upload.input.addEventListener('change',async()=>{
