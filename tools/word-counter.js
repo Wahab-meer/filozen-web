@@ -26,7 +26,11 @@ export function wordCounterTool({ controls, status }) {
 
   const emptyState = make("div", { text: "Your word and character statistics will appear here as soon as you enter or paste text." });
   emptyState.style.cssText = "padding:18px;border:1px dashed #cbd8ce;border-radius:7px;background:#f8faf7;color:#718078;font-size:12px;line-height:1.6";
-  const resultHeading = make("strong", { text: "Live text statistics" });
+  const inputHeading = make("strong", { text: "1. Enter or paste your text" });
+  inputHeading.style.cssText = "font-size:14px;color:#173b2c";
+  const analyzeButton = make("button", { type: "button", text: "2. Analyze text" });
+  analyzeButton.style.cssText = "border:0;border-radius:5px;padding:11px 15px;font-size:12px;font-weight:800;cursor:pointer;background:#176b4a;color:#fff";
+  const resultHeading = make("strong", { text: "3. Your text analysis" });
   resultHeading.style.cssText = "display:none;font-size:14px;color:#173b2c";
   const stats = make("div");
   stats.style.cssText = "display:none;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;width:100%";
@@ -55,18 +59,21 @@ export function wordCounterTool({ controls, status }) {
   const actions = make("div");
   actions.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;align-items:center";
   const buttonStyle = "border:0;border-radius:5px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer";
+  const downloadButton = make("button", { type: "button", text: "Download report" });
+  downloadButton.hidden = true;
+  downloadButton.style.cssText = buttonStyle + ";background:#c5f36a;color:#173b2c";
   const copyButton = make("button", { type: "button", text: "Copy statistics" });
   copyButton.hidden = true;
   copyButton.style.cssText = buttonStyle + ";background:#176b4a;color:#fff";
   const clearButton = make("button", { type: "button", text: "Clear text" });
   clearButton.hidden = true;
   clearButton.style.cssText = buttonStyle + ";background:#e8efe8;color:#315b43";
-  actions.append(copyButton, clearButton);
+  actions.append(copyButton, downloadButton, clearButton);
 
   const hint = make("span", { text: "Reading time is estimated at 200 words per minute." });
   hint.style.cssText = "font-size:10px;color:#718078";
 
-  wrapper.append(intro, editor, emptyState, resultHeading, stats, actions, hint);
+  wrapper.append(intro, inputHeading, editor, analyzeButton, emptyState, resultHeading, stats, actions, hint);
   controls.append(wrapper);
 
   const formatNumber = value => new Intl.NumberFormat().format(value);
@@ -106,7 +113,9 @@ export function wordCounterTool({ controls, status }) {
     emptyState.style.display = hasText ? "none" : "block";
     resultHeading.style.display = hasText ? "block" : "none";
     stats.style.display = hasText ? "grid" : "none";
-    copyButton.hidden = !hasText;
+    analyzeButton.disabled = !hasText;
+    copyButton.hidden = true;
+    downloadButton.hidden = true;
     clearButton.hidden = !hasText;
     const words = countWords(text);
     const sentences = countSentences(text);
@@ -121,9 +130,36 @@ export function wordCounterTool({ controls, status }) {
     status.textContent = words + " words · " + countCharacters(text) + " characters";
   };
 
-  editor.addEventListener("input", update);
+  editor.addEventListener("input", () => {
+    emptyState.style.display = "block";
+    resultHeading.style.display = "none";
+    stats.style.display = "none";
+    copyButton.hidden = true;
+    downloadButton.hidden = true;
+    update();
+  });
+  analyzeButton.addEventListener("click", () => {
+    if (!editor.value.trim()) { status.textContent = "Enter or paste text before analyzing."; return; }
+    emptyState.style.display = "none";
+    resultHeading.style.display = "block";
+    stats.style.display = "grid";
+    copyButton.hidden = false;
+    downloadButton.hidden = false;
+    update();
+    status.textContent = "Text analysis complete. Review your results below.";
+  });
+  downloadButton.addEventListener("click", () => {
+    const report = statDefinitions.map(([label]) => label + ": " + values[label].textContent).join("\\n");
+    const blob = new Blob([report + "\\n\\nText:\\n" + editor.value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = make("a", { href: url, download: "filozen-text-analysis.txt" });
+    wrapper.append(anchor); anchor.click(); anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    status.textContent = "Text analysis report downloaded.";
+  });
   clearButton.addEventListener("click", () => {
     editor.value = "";
+    emptyState.style.display = "block"; resultHeading.style.display = "none"; stats.style.display = "none"; copyButton.hidden = true; downloadButton.hidden = true;
     update();
     editor.focus();
   });
