@@ -163,8 +163,8 @@ export async function backgroundRemoverTool({ controls, status }) {
     activeController = new AbortController();
     setBusy(true);
     fill.style.width = "3%";
-    progressText.textContent = "Starting the AI engine…";
-    progressMeta.textContent = "The first run downloads the model (about 94 MiB (about 99 MB)). It is cached in your browser for later visits.";
+    progressText.textContent = "Downloading the AI engine (first use only)…";
+    progressMeta.textContent = "First use downloads the AI model (about 94 MiB / 99 MB), not your photo. It is cached on this device for later visits, so repeat runs should be much faster.";
     say("Preparing your image…");
 
     try {
@@ -172,7 +172,7 @@ export async function backgroundRemoverTool({ controls, status }) {
       if (activeController.signal.aborted) throw new Error("Processing cancelled.");
       const result = await api.removeBackground(picked, {
         model: "lite",
-        quality: "quality",
+        quality: "fast",
         signal: activeController.signal,
         onProgress: (event) => {
           const pct = Math.max(2, Math.min(96, Math.round((event.progress || 0) * 100)));
