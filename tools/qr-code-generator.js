@@ -19,7 +19,7 @@ export function qrCodeTool({ controls, status }) {
     .filozen-qr-workspace textarea{min-height:92px!important;line-height:1.6!important;resize:vertical}
     .filozen-qr-workspace select:focus,.filozen-qr-workspace input:focus,.filozen-qr-workspace textarea:focus{outline:0!important;border-color:#39865b!important;box-shadow:0 0 0 4px rgba(57,134,91,.11)!important}
     .filozen-qr-workspace>label:first-of-type{max-width:360px;margin:0 0 2px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-    .filozen-qr-workspace>label:first-of-type>span{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 10px;border-radius:6px;background:#176b4a;color:#fff;font-size:11px;font-weight:800;line-height:1.35;letter-spacing:.1px;box-shadow:0 2px 5px rgba(23,107,74,.18)}
+    .filozen-qr-workspace>label:first-of-type>span{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 10px;border-radius:6px;background:#fff1d6;border:1px solid #edc46b;border-left:4px solid #d58a16;color:#754500;font-size:11px;font-weight:800;line-height:1.35;letter-spacing:.1px;box-shadow:0 2px 5px rgba(142,91,12,.10)}
     .filozen-qr-workspace>div:nth-of-type(2),.filozen-qr-workspace>div:nth-of-type(3){background:#f8faf7;border:1px solid #e3ebe3;border-radius:13px;padding:15px}
     .filozen-qr-workspace input[type=color]{width:100%!important;height:44px!important;border:1px solid #dce7dd!important;border-radius:9px!important;padding:4px!important;background:#fff!important}
     .filozen-qr-workspace input[type=checkbox]{width:17px;height:17px;accent-color:#176b4a}
