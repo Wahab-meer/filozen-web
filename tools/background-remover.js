@@ -94,7 +94,6 @@ export async function backgroundRemoverTool({ controls, status }) {
           env.allowLocalModels=false;
           env.useBrowserCache=true;
           const modelId="Xenova/modnet";
-          setStatus("Downloading the AI model for first use (about 100 MB). This may take a while on mobile data…");
           setStatus("Downloading the lightweight portrait AI model (about 6.6 MB) for first use…");
           const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading lightweight AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
           const model=await AutoModel.from_pretrained(modelId,{dtype:"q8",progress_callback});
