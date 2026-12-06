@@ -12,7 +12,7 @@ export async function backgroundRemoverTool({ controls, status }) {
   let processingText=null;
   const setStatus = (message) => { status.textContent = message; if(processingText) processingText.textContent=message; };
   const wrap = style(make("div"), "display:grid;gap:14px;width:100%;max-width:820px");
-  const intro = style(make("p", {text:"Remove the background with BiRefNet Lite AI running on your device. Your photo is not uploaded. The model is downloaded on first use (about 100 MB with WebGPU; CPU fallback can be larger) and may be cached by your browser. Model: BiRefNet Lite by Zheng Peng et al. · MIT license."}), "margin:0;color:#718078;font-size:12px;line-height:1.65");
+  const intro = style(make("p", {text:"Remove portrait backgrounds with a lightweight AI model running on your device. Your photo is not uploaded. The compact model is about 6.6 MB and is designed for people and portraits; results on products, pets and other objects may vary. Model: MODNet · Apache-2.0 license."}), "margin:0;color:#718078;font-size:12px;line-height:1.65");
   const fileLabel = style(make("label"), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
   const file = make("input", {type:"file",accept:"image/png,image/jpeg,image/webp,image/bmp,image/gif,image/tiff,image/avif"});
   file.style.cssText = "width:100%;padding:10px;border:1px solid #dfe7df;border-radius:5px;background:#fff;font:12px 'DM Sans',sans-serif";
@@ -93,12 +93,11 @@ export async function backgroundRemoverTool({ controls, status }) {
           if(!AutoModel||!AutoProcessor)throw Error("AI model runtime did not load correctly.");
           env.allowLocalModels=false;
           env.useBrowserCache=true;
-          const modelId="vlad-grig/birefnet-lite-512";
+          const modelId="Xenova/modnet";
           setStatus("Downloading the AI model for first use (about 100 MB). This may take a while on mobile data…");
-          let model;
-          const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
-          if(navigator.gpu){try{model=await AutoModel.from_pretrained(modelId,{dtype:"fp16",device:"webgpu",progress_callback});}catch(webgpuError){setStatus("GPU acceleration is unavailable. Loading the larger CPU model instead…");}}
-          if(!model)model=await AutoModel.from_pretrained(modelId,{dtype:"fp32",progress_callback});
+          setStatus("Downloading the lightweight portrait AI model (about 6.6 MB) for first use…");
+          const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading lightweight AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
+          const model=await AutoModel.from_pretrained(modelId,{dtype:"q8",progress_callback});
           const processor=await AutoProcessor.from_pretrained(modelId);
           window.__filozenBgModel={model,processor,RawImage:lib.RawImage};
           return window.__filozenBgModel;
@@ -124,13 +123,13 @@ export async function backgroundRemoverTool({ controls, status }) {
       const ai=await loadModel();setStatus("Preparing image for AI processing…");
       const raw=await ai.RawImage.read(sourceFile);
       const {pixel_values}=await ai.processor(raw);
-      setStatus("AI is detecting the subject and creating a background mask…");
+      setStatus("AI is detecting the person and creating a portrait mask…");
       const inferenceStarted=Date.now();
-      setStatus("Running AI on your device… This usually depends on your phone or computer. Please keep this tab open.");
-      const prediction=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("AI processing is taking too long on this device. The model may be too heavy for its available memory or processor. Refresh this page before trying again, and use a smaller image or a device with WebGPU support.")),120000);ai.model({input_image:pixel_values}).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
-      const tensor=prediction.logits||prediction.output_image||prediction.output;
+      setStatus("Running lightweight AI on your device… Please keep this tab open.");
+      const prediction=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("This image is taking longer than expected on this device. Try a smaller photo (under 10 megapixels), close other browser tabs, or use a device with more memory.")),90000);ai.model({input:pixel_values}).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
+      const tensor=prediction.output||prediction.logits;
       if(!tensor)throw Error("The AI model finished but returned no mask. Please try another image. If this repeats, report the browser and device.");
-      const mask=ai.RawImage.fromTensor(tensor[0].sigmoid().mul(255).to("uint8")).resize(raw.width,raw.height);
+      const mask=ai.RawImage.fromTensor(tensor[0].mul(255).to("uint8")).resize(raw.width,raw.height);
       const maskData=mask.data;
       if(!maskData||maskData.length<raw.width*raw.height)throw Error("The AI mask could not be read. Please try another image.");
       const result=document.createElement("canvas");result.width=raw.width;result.height=raw.height;
@@ -140,7 +139,7 @@ export async function backgroundRemoverTool({ controls, status }) {
       for(let i=0;i<raw.width*raw.height;i++)pixels.data[i*4+3]=Math.round(pixels.data[i*4+3]*maskData[i]/255);
       ctx.putImageData(pixels,0,0);resultCanvas=result;drawPreview(afterArea,result);download.disabled=false;
       setStatus("Background removed · "+raw.width+" × "+raw.height+" px · Ready in "+((Date.now()-inferenceStarted)/1000).toFixed(1)+" seconds. Choose a format and download.");
-    }catch(error){const message=error.message||"Background removal failed. Try a smaller image or another browser.";setStatus(message);processingText=null;const errorPanel=style(make("div"),"display:grid;place-items:center;min-height:180px;padding:18px;text-align:center;color:#9b3d35;font-size:12px;line-height:1.6;box-sizing:border-box");errorPanel.textContent=message;afterArea.replaceChildren(errorPanel);if(message.includes("taking too long")){timedOut=true;process.textContent="Refresh page to retry";}}
+    }catch(error){const message=error.message||"Background removal failed. Try a smaller image or another browser.";setStatus(message);processingText=null;const errorPanel=style(make("div"),"display:grid;place-items:center;min-height:180px;padding:18px;text-align:center;color:#9b3d35;font-size:12px;line-height:1.6;box-sizing:border-box");errorPanel.textContent=message;afterArea.replaceChildren(errorPanel);if(message.includes("longer than expected")){timedOut=false;process.textContent="Try again";}}
     finally{process.disabled=timedOut;}
   });
   const canvasBlob=(canvas,type,q)=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("This browser could not export the selected format.")),type,q));
