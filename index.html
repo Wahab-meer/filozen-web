@@ -95,6 +95,41 @@ details{border-radius:6px;border-color:#dfe7df}footer{border-color:#dfe7df}
 .panel.active .controls canvas,.panel.active .controls img{border-radius:10px}
 .panel.active .controls select{cursor:pointer}
 @media(max-width:520px){.panel.active{padding:14px;border-radius:14px}.panel.active .controls>section{padding:12px}.panel.active .controls .action{width:100%;justify-content:center}.panel.active .controls input:not([type=checkbox]):not([type=range]),.panel.active .controls select{max-width:100%;min-width:0}}
+
+/* Consistent, refined inner-tool interface across all tool modules */
+.panel.active .controls{display:block}
+.panel.active .controls>div,.panel.active .controls>section,.panel.active .controls form{max-width:100%}
+.panel.active .controls textarea{
+ width:100%!important;max-width:100%;min-height:190px;padding:15px!important;
+ border:1px solid #d8e4da!important;border-radius:12px!important;background:#fff!important;
+ color:#1c3024!important;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace!important;
+ box-shadow:inset 0 1px 2px rgba(25,55,40,.025);transition:border-color .18s,box-shadow .18s
+}
+.panel.active .controls textarea:focus{outline:0!important;border-color:#39865b!important;box-shadow:0 0 0 4px rgba(57,134,91,.11)!important}
+.panel.active .controls input:not([type=checkbox]):not([type=range]),.panel.active .controls select{
+ min-height:42px;padding:10px 13px!important;border:1px solid #d8e4da!important;border-radius:10px!important;
+ background:#fff!important;color:#20392b!important;font:600 13px 'DM Sans',sans-serif!important;max-width:100%
+}
+.panel.active .controls button{
+ min-height:40px;padding:10px 15px!important;border-radius:9px!important;font:700 12px 'DM Sans',sans-serif!important;
+ letter-spacing:.05px;transition:transform .16s,box-shadow .16s,filter .16s,border-color .16s
+}
+.panel.active .controls button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(.98);box-shadow:0 5px 13px rgba(23,59,44,.10)}
+.panel.active .controls button:active:not(:disabled){transform:translateY(0);box-shadow:none}
+.panel.active .controls button:focus-visible{outline:3px solid rgba(57,134,91,.22);outline-offset:2px}
+.panel.active .controls button:disabled{opacity:.48;cursor:not-allowed;transform:none;box-shadow:none}
+.panel.active .controls label{font-size:12px!important;font-weight:700!important;color:#385545!important}
+.panel.active .controls strong{color:#214632;letter-spacing:-.2px}
+.panel.active .controls img,.panel.active .controls canvas,.panel.active .controls iframe{max-width:100%;border-radius:11px}
+.panel.active .controls input[type=checkbox]{accent-color:#23804f;width:17px;height:17px}
+.panel.active .controls input[type=range]{accent-color:#23804f;cursor:pointer}
+.panel.active .controls [hidden]{display:none!important}
+@media(max-width:560px){
+ .panel.active .controls textarea{min-height:165px;padding:12px!important;font-size:12px!important}
+ .panel.active .controls button{min-height:42px}
+ .panel.active .controls>div{min-width:0}
+}
+
 </style></head>
 <body>
 <div class="layout">
