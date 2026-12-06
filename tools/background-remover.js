@@ -114,9 +114,9 @@ export async function backgroundRemoverTool({ controls, status }) {
       const raw=await ai.RawImage.read(sourceFile);
       const {pixel_values}=await ai.processor(raw);
       setStatus("AI is detecting the subject and creating a background mask…");
-      const prediction=await ai.model({input_image:pixel_values});
-      const tensor=prediction.output_image||prediction.output;
-      if(!tensor)throw Error("The AI model returned an unexpected result. Please try another image.");
+      const inferenceStarted=Date.now();\n      setStatus("Running AI on your device… This usually depends on your phone or computer. Please keep this tab open.");\n      const prediction=await Promise.race([ai.model({input_image:pixel_values}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("AI processing is taking too long on this device. The model may be too heavy for its available memory or processor. Refresh this page and try a smaller image, or use a device with WebGPU support.")),120000))]);
+      const tensor=prediction.logits||prediction.output_image||prediction.output;
+      if(!tensor)throw Error("The AI model finished but returned no mask. Please try another image. If this repeats, report the browser and device.");
       const mask=ai.RawImage.fromTensor(tensor[0].sigmoid().mul(255).to("uint8")).resize(raw.width,raw.height);
       const maskData=mask.data;
       if(!maskData||maskData.length<raw.width*raw.height)throw Error("The AI mask could not be read. Please try another image.");
@@ -126,7 +126,7 @@ export async function backgroundRemoverTool({ controls, status }) {
       const pixels=ctx.getImageData(0,0,raw.width,raw.height);
       for(let i=0;i<raw.width*raw.height;i++)pixels.data[i*4+3]=Math.round(pixels.data[i*4+3]*maskData[i]/255);
       ctx.putImageData(pixels,0,0);resultCanvas=result;drawPreview(afterArea,result);download.disabled=false;
-      setStatus("Background removed · "+raw.width+" × "+raw.height+" px · Transparent result ready. Choose a format and download.");
+      setStatus("Background removed · "+raw.width+" × "+raw.height+" px · Ready in "+((Date.now()-inferenceStarted)/1000).toFixed(1)+" seconds. Choose a format and download.");
     }catch(error){setStatus(error.message||"Background removal failed. Try a smaller image or another browser.");}
     finally{process.disabled=false;}
   });
