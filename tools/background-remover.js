@@ -84,7 +84,7 @@ export async function backgroundRemoverTool({ controls, status }) {
           if(!AutoModel||!AutoProcessor)throw Error("AI model runtime did not load correctly.");
           env.allowLocalModels=false;
           env.useBrowserCache=true;
-          const modelId="shozebDev/birefnet-lite-512-onnx";
+          const modelId="vlad-grig/birefnet-lite-512";
           setStatus("Downloading the AI model for first use (about 100 MB). This may take a while on mobile data…");
           let model;
           const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
