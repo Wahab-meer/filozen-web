@@ -107,12 +107,13 @@ export function wordCounterTool({ controls, status }) {
     return Array.from(text).length;
   };
 
+  let hasAnalyzed = false;
   const update = () => {
     const text = editor.value;
     const hasText = Boolean(text.trim());
     emptyState.style.display = hasText ? "none" : "block";
-    resultHeading.style.display = hasText ? "block" : "none";
-    stats.style.display = hasText ? "grid" : "none";
+    resultHeading.style.display = hasText && hasAnalyzed ? "block" : "none";
+    stats.style.display = hasText && hasAnalyzed ? "grid" : "none";
     analyzeButton.disabled = !hasText;
     copyButton.hidden = true;
     downloadButton.hidden = true;
@@ -131,6 +132,7 @@ export function wordCounterTool({ controls, status }) {
   };
 
   editor.addEventListener("input", () => {
+    hasAnalyzed = false;
     emptyState.style.display = "block";
     resultHeading.style.display = "none";
     stats.style.display = "none";
@@ -140,6 +142,7 @@ export function wordCounterTool({ controls, status }) {
   });
   analyzeButton.addEventListener("click", () => {
     if (!editor.value.trim()) { status.textContent = "Enter or paste text before analyzing."; return; }
+    hasAnalyzed = true;
     emptyState.style.display = "none";
     resultHeading.style.display = "block";
     stats.style.display = "grid";
@@ -159,6 +162,7 @@ export function wordCounterTool({ controls, status }) {
   });
   clearButton.addEventListener("click", () => {
     editor.value = "";
+    hasAnalyzed = false;
     emptyState.style.display = "block"; resultHeading.style.display = "none"; stats.style.display = "none"; copyButton.hidden = true; downloadButton.hidden = true;
     update();
     editor.focus();
