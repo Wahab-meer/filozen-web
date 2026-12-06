@@ -18,7 +18,10 @@ export function qrCodeTool({ controls, status }) {
     .filozen-qr-workspace select,.filozen-qr-workspace input:not([type=checkbox]):not([type=color]),.filozen-qr-workspace textarea{width:100%!important;min-height:44px!important;padding:11px 13px!important;border:1px solid #d7e3d9!important;border-radius:10px!important;background:#fff!important;color:#20392b!important;font:500 13px 'DM Sans',sans-serif!important;box-shadow:0 1px 2px rgba(25,55,40,.03);transition:border-color .18s,box-shadow .18s}
     .filozen-qr-workspace textarea{min-height:92px!important;line-height:1.6!important;resize:vertical}
     .filozen-qr-workspace select:focus,.filozen-qr-workspace input:focus,.filozen-qr-workspace textarea:focus{outline:0!important;border-color:#39865b!important;box-shadow:0 0 0 4px rgba(57,134,91,.11)!important}
-    .filozen-qr-workspace>label:first-of-type{max-width:360px}
+    .filozen-qr-workspace>label:first-of-type{max-width:100%;margin:0 0 2px!important}
+    .panel.active .controls .filozen-qr-workspace>label:first-of-type{font-size:16px!important;font-weight:850!important;line-height:1.35!important;letter-spacing:-.25px!important;color:#173b2c!important;gap:9px!important}
+    .panel.active .controls .filozen-qr-workspace>label:first-of-type select{min-height:52px!important;border:2px solid #39865b!important;border-radius:11px!important;background:#fff!important;color:#173b2c!important;font-size:15px!important;font-weight:750!important;padding:12px 14px!important;box-shadow:0 2px 8px rgba(23,59,44,.07)!important}
+    .panel.active .controls .filozen-qr-workspace>label:first-of-type select:focus{outline:3px solid rgba(57,134,91,.2)!important;outline-offset:2px!important}
     .filozen-qr-workspace>div:nth-of-type(2),.filozen-qr-workspace>div:nth-of-type(3){background:#f8faf7;border:1px solid #e3ebe3;border-radius:13px;padding:15px}
     .filozen-qr-workspace input[type=color]{width:100%!important;height:44px!important;border:1px solid #dce7dd!important;border-radius:9px!important;padding:4px!important;background:#fff!important}
     .filozen-qr-workspace input[type=checkbox]{width:17px;height:17px;accent-color:#176b4a}
