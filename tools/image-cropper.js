@@ -10,7 +10,21 @@ export async function imageCropTool({ controls, status }) {
     return el;
   };
 
-  const fileInput = make('input', { type: 'file', accept: 'image/*', className: 'wide' });
+  const fileInput = make('input', { type: 'file', accept: 'image/*' });
+  fileInput.style.display = 'none';
+  const upload = make('button', { type: 'button' });
+  upload.style.cssText = 'display:grid;place-items:center;gap:8px;width:100%;min-height:150px;padding:22px;border:2px dashed #a9c7b1;border-radius:8px;background:#f7faf6;color:#24583d;cursor:pointer;text-align:center;font-weight:800';
+  upload.innerHTML = '<span style="font-size:28px;line-height:1">＋</span><span>Drop your image here</span><small style="font-size:11px;font-weight:500;color:#718078">or click to browse files · JPG, PNG, WebP</small>';
+  upload.addEventListener('click', () => fileInput.click());
+  upload.addEventListener('dragover', event => { event.preventDefault(); upload.style.background = '#edf5ee'; });
+  upload.addEventListener('dragleave', () => { upload.style.background = '#f7faf6'; });
+  upload.addEventListener('drop', event => {
+    event.preventDefault(); upload.style.background = '#f7faf6';
+    const file = event.dataTransfer.files && event.dataTransfer.files[0];
+    if (!file || !file.type.startsWith('image/')) { setStatus('Please drop a valid image file.'); return; }
+    const transfer = new DataTransfer(); transfer.items.add(file); fileInput.files = transfer.files;
+    fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   const preview = make('canvas');
   preview.setAttribute('aria-label', 'Image crop preview');
   preview.style.cssText = 'display:block;width:100%;max-width:640px;height:auto;margin:14px 0;border:1px solid #dfe7df;border-radius:6px;background:#f3f5f1';
@@ -45,14 +59,23 @@ export async function imageCropTool({ controls, status }) {
   qualityLabel.append(make('span', { text: 'Quality (JPG/WebP)' }), quality);
   fields.append(qualityLabel);
   const help = make('span', { className: 'field-help', text: 'Enter the crop area in pixels. The preview shows the selected area. Processing stays in your browser.' });
-  const cropButton = make('button', { className: 'action', text: 'Crop & Download' });
+  const cropButton = make('button', { className: 'action', text: 'Crop image' });
   cropButton.type = 'button';
   cropButton.disabled = true;
+  const resultPanel = make('section');
+  resultPanel.style.cssText = 'display:none;gap:12px;padding:16px;border:1px solid #dfe7df;border-radius:8px;background:#fff';
+  const resultTitle = make('strong', { text: 'Cropped image preview' });
+  const resultPreview = make('img', { alt: 'Cropped image result' });
+  resultPreview.style.cssText = 'display:block;width:auto;max-width:100%;max-height:420px;margin:auto;border:1px solid #dfe7df;border-radius:6px;background:#f3f5f1';
+  const downloadButton = make('button', { type: 'button', className: 'action', text: 'Download cropped image' });
+  downloadButton.style.display = 'none';
+  let resultUrl = null;
+  let resultName = 'cropped-image.png';
   const original = new Image();
   let objectUrl = null;
   let scale = 1;
 
-  controls.append('Choose image', fileInput, preview, fields, help, cropButton);
+  controls.append(upload, fileInput, preview, fields, help, cropButton, resultPanel);
 
   const redraw = () => {
     if (!original.naturalWidth) return;
@@ -85,7 +108,12 @@ export async function imageCropTool({ controls, status }) {
   fileInput.addEventListener('change', () => {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
+    if (!file.type.startsWith('image/')) { setStatus('Please choose a valid image file.'); return; }
+    if (file.size > 25 * 1024 * 1024) { setStatus('Image is larger than 25 MB. Choose a smaller file.'); return; }
+    resultPanel.style.display = 'none'; resultPreview.removeAttribute('src'); downloadButton.style.display = 'none';
+    if (resultUrl) { URL.revokeObjectURL(resultUrl); resultUrl = null; }
     if (objectUrl) URL.revokeObjectURL(objectUrl);
+    upload.innerHTML = '<span style="font-size:24px">✓</span><span>Image selected</span><small style="font-size:11px;font-weight:500;color:#718078">' + file.name.replace(/[&<>"]/g, '') + ' · click to change</small>';
     objectUrl = URL.createObjectURL(file);
     original.onload = () => {
       x.value = 0;
@@ -131,19 +159,24 @@ export async function imageCropTool({ controls, status }) {
       if (!blob) throw new Error('Your browser could not export this image format.');
       const extension = format.value === 'image/jpeg' ? 'jpg' : format.value === 'image/webp' ? 'webp' : 'png';
       const sourceName = (fileInput.files[0].name || 'image').replace(/\.[^.]+$/, '');
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = sourceName + '-cropped.' + extension;
-      document.body.append(anchor);
-      anchor.click();
-      anchor.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-      setStatus('Done · Cropped image ' + cropWidth + ' × ' + cropHeight + ' px · ' + (blob.size / 1024).toFixed(1) + ' KB');
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+      resultUrl = URL.createObjectURL(blob);
+      resultName = sourceName + '-cropped.' + extension;
+      resultPreview.src = resultUrl;
+      resultPanel.style.display = 'grid';
+      downloadButton.style.display = 'inline-flex';
+      setStatus('Crop complete · ' + cropWidth + ' × ' + cropHeight + ' px · ' + (blob.size / 1024).toFixed(1) + ' KB. Preview your result, then download it.');
     } catch (error) {
       setStatus(error.message || 'Could not crop this image.');
     } finally {
       cropButton.disabled = false;
     }
   });
+  downloadButton.addEventListener('click', () => {
+    if (!resultUrl) return;
+    const anchor = make('a', { href: resultUrl, download: resultName });
+    document.body.append(anchor); anchor.click(); anchor.remove();
+    setStatus('Download started · ' + resultName);
+  });
+  resultPanel.append(resultTitle, resultPreview, downloadButton);
 }
