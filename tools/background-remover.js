@@ -13,10 +13,16 @@ export async function backgroundRemoverTool({ controls, status }) {
   const setStatus = (message) => { status.textContent = message; if(processingText) processingText.textContent=message; };
   const wrap = style(make("div"), "display:grid;gap:14px;width:100%;max-width:820px");
   const intro = style(make("p", {text:"Remove portrait backgrounds with a lightweight AI model running on your device. Your photo is not uploaded. The model is designed for people and portraits; results on products, pets and other objects may vary. Model: MODNet · Apache-2.0 license."}), "margin:0;color:#718078;font-size:12px;line-height:1.65");
-  const fileLabel = style(make("label"), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
   const file = make("input", {type:"file",accept:"image/png,image/jpeg,image/webp,image/bmp,image/gif,image/tiff,image/avif"});
-  file.style.cssText = "width:100%;padding:10px;border:1px solid #dfe7df;border-radius:5px;background:#fff;font:12px 'DM Sans',sans-serif";
-  fileLabel.append(make("span",{text:"Choose an image"}),file);
+  file.hidden = true;
+  const upload = style(make("button",{type:"button"}), "display:grid;place-items:center;gap:9px;width:100%;min-height:174px;padding:22px;border:2px dashed #a9c9b3;border-radius:14px;background:linear-gradient(145deg,#f5fbf6,#eef7f0);color:#214c35;text-align:center;cursor:pointer");
+  upload.innerHTML = '<span style="font-size:30px;line-height:1">＋</span><strong style="font-size:15px">Drop your image here</strong><span style="font-size:12px;color:#718078">or click to browse files</span><span style="font-size:10px;color:#89968d">JPG, PNG, WebP, BMP, GIF, TIFF or AVIF · Max 20 MB</span>';
+  upload.addEventListener("click",()=>file.click());
+  upload.addEventListener("dragover",event=>{event.preventDefault();upload.style.borderColor="#176b4a";upload.style.background="#e8f5eb";});
+  upload.addEventListener("dragleave",()=>{upload.style.borderColor="#a9c9b3";upload.style.background="linear-gradient(145deg,#f5fbf6,#eef7f0)";});
+  upload.addEventListener("drop",event=>{event.preventDefault();upload.style.borderColor="#a9c9b3";upload.style.background="linear-gradient(145deg,#f5fbf6,#eef7f0)";const dropped=event.dataTransfer.files;if(dropped&&dropped.length){file.files=dropped;file.dispatchEvent(new Event("change",{bubbles:true}));}});
+  const uploadStep=style(make("div"),"display:grid;gap:8px");
+  uploadStep.append(make("strong",{text:"1. Upload your image"}),upload,file);
   const options = style(make("div"), "display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px");
   const field = (labelText, node) => {
     const box = style(make("label"), "display:grid;gap:6px;font-size:11px;font-weight:700;color:#52645a");
@@ -42,14 +48,23 @@ export async function backgroundRemoverTool({ controls, status }) {
   quality.style.width="100%";qualityWrap.append(quality,qualityText);field("Quality (JPG / WebP / AVIF)",qualityWrap);
   const note = style(make("p",{text:"PNG, WebP, AVIF and ICO keep transparency. JPG/JPEG, BMP, TIFF and GIF are exported with the selected solid background. GIF is a single still image, not an animation. ICO is resized to a maximum of 256 × 256 pixels."}),"margin:0;color:#718078;font-size:10px;line-height:1.6");
   const actions=style(make("div"),"display:flex;gap:9px;flex-wrap:wrap");
-  const buttonStyle="border:0;border-radius:5px;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer";
-  const process=style(make("button",{type:"button",text:"Remove Background with AI"}),buttonStyle+";background:#176b4a;color:#fff");
+  const buttonStyle="border:0;border-radius:8px;padding:12px 17px;font-size:12px;font-weight:800;cursor:pointer";
+  const process=style(make("button",{type:"button",text:"2. Remove Background with AI"}),buttonStyle+";background:#176b4a;color:#fff");
   const download=style(make("button",{type:"button",text:"Download Image"}),buttonStyle+";background:#c5f36a;color:#173b2c");download.disabled=true;
-  const clear=style(make("button",{type:"button",text:"Clear"}),buttonStyle+";background:#e8efe8;color:#315b43");
-  actions.append(process,download,clear);
+  const clear=style(make("button",{type:"button",text:"Start over"}),buttonStyle+";background:#e8efe8;color:#315b43");
+  actions.append(process,clear);
+  const downloadPanel=style(make("div"),"display:none;gap:12px;padding:16px;border:1px solid #cfe3d3;border-radius:12px;background:#f5fbf6");
+  const downloadHeading=style(make("div",{text:"3. Your image is ready"}),"font-size:14px;font-weight:800;color:#214c35");
+  const downloadHelp=style(make("p",{text:"Choose your preferred format and download the background-free image."}),"margin:0;color:#718078;font-size:11px;line-height:1.5");
+  const downloadActions=style(make("div"),"display:flex;gap:9px;flex-wrap:wrap;align-items:center");
+  downloadActions.append(download);downloadPanel.append(downloadHeading,downloadHelp,options,note,downloadActions);
   const previews=style(make("div"),"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:100%");
   const previewCard=(title)=>{const card=style(make("div"),"min-width:0;border:1px solid #dfe7df;border-radius:6px;padding:10px;background:#fff");const heading=style(make("strong",{text:title}),"display:block;font-size:11px;color:#52645a;margin-bottom:8px");const area=style(make("div"),"display:grid;place-items:center;min-height:180px;overflow:hidden;border-radius:4px;background-color:#f3f5f1;background-image:linear-gradient(45deg,#e4e9e4 25%,transparent 25%),linear-gradient(-45deg,#e4e9e4 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4e9e4 75%),linear-gradient(-45deg,transparent 75%,#e4e9e4 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0");card.append(heading,area);previews.append(card);return area};
   const beforeArea=previewCard("Original image"),afterArea=previewCard("Background removed");
+  const originalStep=style(make("div"),"display:grid;gap:10px");
+  const resultStep=style(make("div"),"display:grid;gap:10px");
+  originalStep.append(make("strong",{text:"Your selected image"}),beforeArea);
+  resultStep.append(make("strong",{text:"2. Preview your result"}),afterArea);
   const animationStyle=make("style");animationStyle.textContent="@keyframes filozenSpin{to{transform:rotate(360deg)}}@keyframes filozenShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}@keyframes filozenPulse{0%,100%{opacity:.55}50%{opacity:1}}";wrap.append(animationStyle);
   const showProcessing=()=>{processingText=make("div",{text:"Preparing your image…"});style(processingText,"font-size:12px;font-weight:650;color:#30443a;text-align:center;line-height:1.5;max-width:95%");
     const spinner=style(make("div"),"width:34px;height:34px;border:3px solid #dce8df;border-top-color:#26845a;border-radius:50%;animation:filozenSpin .85s linear infinite");
@@ -58,10 +73,11 @@ export async function backgroundRemoverTool({ controls, status }) {
     const panel=style(make("div"),"display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:180px;width:100%;padding:18px;box-sizing:border-box");
     panel.append(spinner,processingText,shimmer,hint);afterArea.replaceChildren(panel);
   };
-  wrap.append(intro,fileLabel,options,note,actions,previews);controls.append(wrap);
+  wrap.append(intro,uploadStep,originalStep,actions,resultStep,downloadPanel);controls.append(wrap);
+  originalStep.hidden=true;actions.hidden=true;resultStep.hidden=true;
   let sourceFile=null,sourceBitmap=null,resultCanvas=null,downloadName="filozen-background-removed.png",avifSupported=false,timedOut=false;
   const releaseSource=()=>{if(sourceBitmap&&sourceBitmap.close)sourceBitmap.close();sourceBitmap=null};
-  const reset=()=>{releaseSource();sourceFile=null;resultCanvas=null;timedOut=false;process.textContent="Remove Background with AI";beforeArea.replaceChildren();afterArea.replaceChildren();download.disabled=true;process.disabled=false;};
+  const reset=()=>{releaseSource();sourceFile=null;resultCanvas=null;timedOut=false;process.textContent="2. Remove Background with AI";beforeArea.replaceChildren();afterArea.replaceChildren();download.disabled=true;downloadPanel.style.display="none";originalStep.hidden=true;actions.hidden=true;resultStep.hidden=true;process.disabled=false;upload.innerHTML='<span style="font-size:30px;line-height:1">＋</span><strong style="font-size:15px">Drop your image here</strong><span style="font-size:12px;color:#718078">or click to browse files</span><span style="font-size:10px;color:#89968d">JPG, PNG, WebP, BMP, GIF, TIFF or AVIF · Max 20 MB</span>';};
   const drawPreview=(area,canvas)=>{if(area===afterArea)processingText=null;const copy=document.createElement("canvas");copy.width=canvas.width;copy.height=canvas.height;copy.style.cssText="display:block;width:100%;height:auto;max-height:360px;object-fit:contain";const ctx=copy.getContext("2d");ctx.drawImage(canvas,0,0);area.replaceChildren(copy)};
   const checkAVIF=async()=>{const c=document.createElement("canvas");c.width=c.height=1;const b=await new Promise(resolve=>c.toBlob(resolve,"image/avif"));return !!b&&b.type==="image/avif"};
   const updateFormat=()=>{const solid=["jpeg","bmp","tiff","gif"].includes(format.value);bgWrap.parentElement.style.opacity=solid?"1":".5";bgColor.disabled=!solid;bgPreset.disabled=!solid;quality.disabled=!["jpeg","webp","avif"].includes(format.value);};
@@ -78,6 +94,8 @@ export async function backgroundRemoverTool({ controls, status }) {
       const c=document.createElement("canvas");c.width=sourceBitmap.width;c.height=sourceBitmap.height;
       const ctx=c.getContext("2d");if(!ctx)throw Error("Your browser could not preview this image.");
       ctx.drawImage(sourceBitmap,0,0);drawPreview(beforeArea,c);
+      originalStep.hidden=false;actions.hidden=false;
+      upload.innerHTML='<span style="font-size:24px">✓</span><strong style="font-size:14px">'+sourceFile.name.replace(/[&<>"]/g,"")+'</strong><span style="font-size:11px;color:#718078">Image selected · Click to choose a different file</span>';
       setStatus("Image ready · "+sourceBitmap.width+" × "+sourceBitmap.height+" px · "+(sourceFile.size/1024).toFixed(1)+" KB. Choose Remove Background with AI.");
     }catch(error){reset();file.value="";setStatus(error.message||"This image could not be opened. Try JPG, PNG or WebP.");}
   });
@@ -140,7 +158,7 @@ export async function backgroundRemoverTool({ controls, status }) {
       ctx.drawImage(sourceBitmap,0,0,raw.width,raw.height);
       const pixels=ctx.getImageData(0,0,raw.width,raw.height);
       for(let i=0;i<raw.width*raw.height;i++){const matte=maskPixels[i*4];pixels.data[i*4+3]=Math.round(pixels.data[i*4+3]*matte/255);}
-      ctx.putImageData(pixels,0,0);resultCanvas=result;drawPreview(afterArea,result);download.disabled=false;
+      ctx.putImageData(pixels,0,0);resultCanvas=result;drawPreview(afterArea,result);resultStep.hidden=false;downloadPanel.style.display="grid";download.disabled=false;
       setStatus("Background removed · "+raw.width+" × "+raw.height+" px · Ready in "+((Date.now()-inferenceStarted)/1000).toFixed(1)+" seconds. Choose a format and download.");
     }catch(error){const message=error.message||"Background removal failed. Try a smaller image or another browser.";setStatus(message);processingText=null;const errorPanel=style(make("div"),"display:grid;place-items:center;min-height:180px;padding:18px;text-align:center;color:#9b3d35;font-size:12px;line-height:1.6;box-sizing:border-box");errorPanel.textContent=message;afterArea.replaceChildren(errorPanel);if(message.includes("longer than expected")){timedOut=false;process.textContent="Try again";}}
     finally{process.disabled=timedOut;}
