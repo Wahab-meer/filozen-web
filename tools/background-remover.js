@@ -96,7 +96,7 @@ export async function backgroundRemoverTool({ controls, status }) {
           const modelId="Xenova/modnet";
           setStatus("Downloading the lightweight portrait AI model (about 6.6 MB) for first use…");
           const progress_callback=(p)=>{if(p&&p.status==="progress"&&p.file)setStatus("Downloading lightweight AI model · "+p.file+" · "+Math.round(p.progress||0)+"%");};
-          const model=await AutoModel.from_pretrained(modelId,{dtype:"q8",progress_callback});
+          const model=await AutoModel.from_pretrained(modelId,{dtype:"fp32",progress_callback});
           const processor=await AutoProcessor.from_pretrained(modelId);
           window.__filozenBgModel={model,processor,RawImage:lib.RawImage};
           return window.__filozenBgModel;
@@ -128,14 +128,18 @@ export async function backgroundRemoverTool({ controls, status }) {
       const prediction=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("This image is taking longer than expected on this device. Try a smaller photo (under 10 megapixels), close other browser tabs, or use a device with more memory.")),90000);ai.model({input:pixel_values}).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
       const tensor=prediction.output||prediction.logits;
       if(!tensor)throw Error("The AI model finished but returned no mask. Please try another image. If this repeats, report the browser and device.");
-      const mask=ai.RawImage.fromTensor(tensor[0].mul(255).to("uint8")).resize(raw.width,raw.height);
-      const maskData=mask.data;
-      if(!maskData||maskData.length<raw.width*raw.height)throw Error("The AI mask could not be read. Please try another image.");
+      const mask=ai.RawImage.fromTensor(tensor[0].mul(255).to("uint8"));
+      const maskCanvas=mask.toCanvas();
+      if(!maskCanvas||!maskCanvas.width||!maskCanvas.height)throw Error("The AI model returned an empty mask. Please try another image.");
+      const maskCanvasScaled=document.createElement("canvas");maskCanvasScaled.width=raw.width;maskCanvasScaled.height=raw.height;
+      const maskCtx=maskCanvasScaled.getContext("2d",{willReadFrequently:true});if(!maskCtx)throw Error("Your browser could not read the AI mask.");
+      maskCtx.drawImage(maskCanvas,0,0,raw.width,raw.height);
+      const maskPixels=maskCtx.getImageData(0,0,raw.width,raw.height).data;
       const result=document.createElement("canvas");result.width=raw.width;result.height=raw.height;
       const ctx=result.getContext("2d",{willReadFrequently:true});if(!ctx)throw Error("Your browser could not create the transparent output image.");
       ctx.drawImage(sourceBitmap,0,0,raw.width,raw.height);
       const pixels=ctx.getImageData(0,0,raw.width,raw.height);
-      for(let i=0;i<raw.width*raw.height;i++)pixels.data[i*4+3]=Math.round(pixels.data[i*4+3]*maskData[i]/255);
+      for(let i=0;i<raw.width*raw.height;i++){const matte=maskPixels[i*4];pixels.data[i*4+3]=Math.round(pixels.data[i*4+3]*matte/255);}
       ctx.putImageData(pixels,0,0);resultCanvas=result;drawPreview(afterArea,result);download.disabled=false;
       setStatus("Background removed · "+raw.width+" × "+raw.height+" px · Ready in "+((Date.now()-inferenceStarted)/1000).toFixed(1)+" seconds. Choose a format and download.");
     }catch(error){const message=error.message||"Background removal failed. Try a smaller image or another browser.";setStatus(message);processingText=null;const errorPanel=style(make("div"),"display:grid;place-items:center;min-height:180px;padding:18px;text-align:center;color:#9b3d35;font-size:12px;line-height:1.6;box-sizing:border-box");errorPanel.textContent=message;afterArea.replaceChildren(errorPanel);if(message.includes("longer than expected")){timedOut=false;process.textContent="Try again";}}
