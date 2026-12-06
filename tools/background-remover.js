@@ -33,6 +33,7 @@ export async function backgroundRemoverTool({controls,status}){
  const show=(area,url)=>{const img=el("img",{src:url,alt:"Background removal preview"});style(img,"display:block;width:100%;height:auto;max-height:520px;object-fit:contain");area.replaceChildren(img)};
  const revoke=()=>{if(originalUrl)URL.revokeObjectURL(originalUrl);if(resultUrl)URL.revokeObjectURL(resultUrl);originalUrl=resultUrl=null};
  const setBusy=v=>{busy=v;run.disabled=v;clear.disabled=v;file.disabled=v;quality.disabled=v;fmt.disabled=v;run.style.opacity=v?".6":"1";};
+ quality.onchange=()=>{if(file.files?.[0])file.onchange();};
  file.onchange=async()=>{
   outputBlob=null;save.disabled=true;save.style.opacity=".55";revoke();areas.forEach(a=>a.replaceChildren());
   source=file.files?.[0];if(!source)return;
