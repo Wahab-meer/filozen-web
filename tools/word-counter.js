@@ -116,8 +116,8 @@ export function wordCounterTool({ controls, status }) {
     resultHeading.style.display = hasText && hasAnalyzed ? "block" : "none";
     stats.style.display = hasText && hasAnalyzed ? "grid" : "none";
     analyzeButton.disabled = !hasText;
-    copyButton.hidden = true;
-    downloadButton.hidden = true;
+    copyButton.hidden = !(hasText && hasAnalyzed);
+    downloadButton.hidden = !(hasText && hasAnalyzed);
     clearButton.hidden = !hasText;
     const words = countWords(text);
     const sentences = countSentences(text);
