@@ -110,10 +110,10 @@ export async function backgroundRemoverTool({ controls, status }) {
     if (!modulePromise) {
       modulePromise = (async () => {
         try {
-          return await import("https://esm.sh/@bg0/browser@0.1.2");
+          return await import("https://esm.sh/@bg0/browser@0.1.1");
         } catch {
           try {
-            return await import("https://cdn.jsdelivr.net/npm/@bg0/browser@0.1.2/+esm");
+            return await import("https://cdn.jsdelivr.net/npm/@bg0/browser@0.1.1/+esm");
           } catch {
             throw new Error("The AI engine could not load. Check your internet connection and try again.");
           }
