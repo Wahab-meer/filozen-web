@@ -27,7 +27,7 @@ export async function backgroundRemoverTool({ controls, status }) {
   drop.append(icon, dropTitle, dropSub, choose, file);
   root.append(drop);
 
-  const privacy = css(make("div", { text: "🔒 Private processing · No paid API credits · No image upload" }), "padding:10px 12px;border-radius:8px;background:#eef8f2;color:#276448;font-size:11px;font-weight:700");
+  const privacy = css(make("div", { text: "🔒 Your photo stays on this device · Free to use" }), "padding:10px 12px;border-radius:8px;background:#eef8f2;color:#276448;font-size:11px;font-weight:700");
   root.append(privacy);
 
   const progressWrap = css(make("div"), "display:none;gap:8px;padding:14px;border:1px solid #dfe7df;border-radius:10px;background:#fff");
