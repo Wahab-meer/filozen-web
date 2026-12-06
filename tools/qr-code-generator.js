@@ -61,17 +61,26 @@ export function qrCodeTool({ controls, status }) {
   const size=style(el("select"),"width:100%;border:1px solid #dfe7df;border-radius:5px;padding:10px;background:#fff;color:#17251f;font:12px DM Sans,sans-serif");[256,320,512,768,1024].forEach(n=>size.add(new Option(n+" × "+n+" px",String(n))));size.value="512";optionField("Image size",size);
   const foreground=el("input");foreground.type="color";foreground.value="#173b2c";foreground.style.cssText="width:100%;height:40px;border:1px solid #dfe7df;border-radius:5px;padding:4px;background:#fff";optionField("QR color",foreground);
   const background=el("input");background.type="color";background.value="#ffffff";background.style.cssText=foreground.style.cssText;optionField("Background color",background);
+  const buttonStyle="border:0;border-radius:6px;padding:12px 18px;font-size:12px;font-weight:800;cursor:pointer";
+  const generateArea=style(el("div"),"display:flex;gap:9px;flex-wrap:wrap;align-items:center");
+  const generate=style(el("button",{type:"button",text:"Generate QR Code"}),buttonStyle+";background:#176b4a;color:#fff;min-height:44px");
+  generateArea.append(generate);
+  const resultPanel=style(el("section"),"display:grid;gap:13px;padding:16px;border:1px solid #dfe7df;border-radius:9px;background:#fff");
+  resultPanel.style.display="none";
+  const resultHeading=style(el("h3",{text:"Your QR code"}),"margin:0;color:#17251f;font-size:16px;font-weight:800");
   const preview=style(el("div"),"display:grid;place-items:center;min-height:250px;padding:20px;border:1px dashed #cbd8ce;border-radius:7px;background:#f8faf7");
   const placeholder=style(el("div",{text:"Your QR code preview will appear here"}),"color:#718078;font-size:12px;text-align:center");
   preview.append(placeholder);
-  const actions=style(el("div"),"display:flex;gap:9px;flex-wrap:wrap");
-  const buttonStyle="border:0;border-radius:5px;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer";
-  const generate=style(el("button",{type:"button",text:"Generate QR Code"}),buttonStyle+";background:#176b4a;color:#fff");
+  const downloadPanel=style(el("div"),"display:grid;gap:10px;padding:14px;border:1px solid #e3ebe3;border-radius:7px;background:#f8faf7");
+  const downloadHeading=style(el("strong",{text:"Download or copy your QR code"}),"color:#173b2c;font-size:13px");
+  const downloadActions=style(el("div"),"display:flex;gap:9px;flex-wrap:wrap");
   const download=style(el("button",{type:"button",text:"Download PNG"}),buttonStyle+";background:#c5f36a;color:#173b2c");download.disabled=true;
   const copy=style(el("button",{type:"button",text:"Copy QR Image"}),buttonStyle+";background:#e8efe8;color:#315b43");copy.disabled=true;
-  actions.append(generate,download,copy);
-  const note=style(el("p",{text:"Static QR codes store the information directly in the code. After printing, the destination cannot be changed. Keep good contrast and test-scan the downloaded image before printing."}),"margin:0;color:#718078;font-size:10px;line-height:1.6");
-  wrap.append(intro,typeLabel,fields,options,actions,preview,note);
+  downloadActions.append(download,copy);
+  const note=style(el("p",{text:"This is a static QR code. Its information cannot be changed after printing. Keep good contrast and scan-test the downloaded image before printing."}),"margin:0;color:#718078;font-size:10px;line-height:1.6");
+  downloadPanel.append(downloadHeading,downloadActions,note);
+  resultPanel.append(resultHeading,preview,downloadPanel);
+  wrap.append(intro,typeLabel,fields,options,generateArea,resultPanel);
   controls.append(wrap);
   let canvas=null,generatedPayload="";
   const escapeWifi=value=>String(value).replace(/[\\;,:"]/g,char=>"\\"+char);
@@ -113,7 +122,7 @@ export function qrCodeTool({ controls, status }) {
   };
   const setStatus=message=>{status.textContent=message;};
   generate.addEventListener("click",async()=>{
-    generate.disabled=true;setStatus("Preparing your QR code…");
+    generate.disabled=true;download.disabled=true;copy.disabled=true;resultPanel.style.display="none";canvas=null;generatedPayload="";setStatus("Preparing your QR code…");
     try{
       const payload=buildPayload();if(!payload)throw Error("Enter the information you want to put in your QR code.");
       const byteLength=new TextEncoder().encode(payload).length;if(byteLength>2500)throw Error("This content is too long for this QR generator. Shorten it to 2,500 UTF-8 bytes or less.");
@@ -122,7 +131,7 @@ export function qrCodeTool({ controls, status }) {
       await lib.toCanvas(nextCanvas,payload,{width:sizeValue,margin:4,errorCorrectionLevel:"M",color:{dark:foreground.value,light:background.value}});
       nextCanvas.style.cssText="display:block;width:min(100%,360px);height:auto;image-rendering:pixelated;background:#fff";
       preview.replaceChildren(nextCanvas);canvas=nextCanvas;generatedPayload=payload;
-      download.disabled=false;copy.disabled=false;
+      download.disabled=false;copy.disabled=false;resultPanel.style.display="grid";
       setStatus("QR code ready · "+byteLength+" bytes · "+sizeValue+" × "+sizeValue+" px · Static code");
     }catch(error){setStatus(error.message||"Could not generate this QR code. Check the information and try again.");}
     finally{generate.disabled=false;}
