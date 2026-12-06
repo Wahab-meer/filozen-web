@@ -124,6 +124,7 @@ export async function backgroundRemoverTool({ controls, status }) {
     if (!picked) return;
     resetResult();
     sourceFile = picked;
+    file.value = "";
     if (!/^image\//i.test(picked.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(picked.name)) {
       say("Please choose a JPG, PNG, WebP or HEIC image.");
       return;
@@ -172,13 +173,18 @@ export async function backgroundRemoverTool({ controls, status }) {
         throw new Error("The AI engine did not return a valid transparent image. Please try another photo.");
       }
       outputBlob = result.blob;
+      if (result.sourceBlob) {
+        if (originalUrl) URL.revokeObjectURL(originalUrl);
+        originalUrl = URL.createObjectURL(result.sourceBlob);
+        showImage(original.imageBox, originalUrl);
+      }
       lastResult = result;
       resultUrl = URL.createObjectURL(outputBlob);
       showImage(cutout.imageBox, resultUrl);
       resultArea.style.display = "grid";
       fill.style.width = "100%";
       const seconds = Math.max(0.1, result.durationMs / 1000).toFixed(1);
-      resultMeta.textContent = result.width + " × " + result.height + " px · " + seconds + " sec";
+      resultMeta.textContent = result.width + " × " + result.height + " px · " + seconds + " sec · " + (result.provider === "webgpu" ? "GPU" : "WASM");
       say("Background removed. Your transparent PNG is ready to download.");
     } catch (error) {
       outputBlob = null;
