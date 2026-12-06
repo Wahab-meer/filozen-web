@@ -127,8 +127,16 @@ export async function imageCropTool({ controls, status }) {
     setStatus('Loading image…');
   });
 
-  [x, y, width, height].forEach(input => input.addEventListener('input', redraw));
-  format.addEventListener('change', () => { quality.disabled = format.value === 'image/png'; });
+  [x, y, width, height].forEach(input => input.addEventListener('input', () => {
+    resultPanel.style.display = 'none'; downloadButton.style.display = 'none';
+    if (resultUrl) { URL.revokeObjectURL(resultUrl); resultUrl = null; }
+    redraw();
+  }));
+  format.addEventListener('change', () => {
+    quality.disabled = format.value === 'image/png';
+    resultPanel.style.display = 'none'; downloadButton.style.display = 'none';
+    if (resultUrl) { URL.revokeObjectURL(resultUrl); resultUrl = null; }
+  });
   quality.disabled = false;
 
   cropButton.addEventListener('click', async () => {
