@@ -111,7 +111,8 @@ export function wordCounterTool({ controls, status }) {
   const update = () => {
     const text = editor.value;
     const hasText = Boolean(text.trim());
-    emptyState.style.display = hasText ? "none" : "block";
+    emptyState.style.display = hasText && hasAnalyzed ? "none" : "block";
+    emptyState.textContent = hasText ? "Text added. Press Analyze text to calculate your results." : "Your word and character statistics will appear here after you enter or paste text and analyze it.";
     resultHeading.style.display = hasText && hasAnalyzed ? "block" : "none";
     stats.style.display = hasText && hasAnalyzed ? "grid" : "none";
     analyzeButton.disabled = !hasText;
