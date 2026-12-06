@@ -1,32 +1,128 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free AI Background Remover Online — Transparent PNG | Filozen</title>
-<meta name="description" content="Remove image backgrounds online with AI. Create transparent PNG or WebP cutouts of people, products and objects. Browser-based processing with a compact model.">
-<meta name="keywords" content="AI background remover, free background remover online, remove image background, transparent PNG, product photo background remover">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free AI Background Remover Online — Transparent PNG | Filozen Hub</title>
+<meta name="description" content="Remove photo backgrounds free with Filozen's local AI background remover. Create transparent PNG cutouts using BiRefNet in your browser, with no paid API credits or image uploads.">
+<meta name="keywords" content="free AI background remover, remove background online, transparent PNG maker, BiRefNet background remover, private background remover, photo background eraser">
 <meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#176b4a">
 <link rel="canonical" href="https://filozen-web.vercel.app/background-remover/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Filozen Hub"><meta property="og:title" content="Free AI Background Remover Online | Filozen"><meta property="og:description" content="Create transparent cutouts of people, products and objects with AI in your browser."><meta property="og:url" content="https://filozen-web.vercel.app/background-remover/">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Free AI Background Remover | Filozen"><meta name="twitter:description" content="Remove image backgrounds and export transparent PNG or WebP.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Filozen AI Background Remover","applicationCategory":"MultimediaApplication","operatingSystem":"Modern web browser on desktop or mobile","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://filozen-web.vercel.app/background-remover/","description":"Browser-based AI image segmentation for removing image backgrounds and exporting transparent images."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this background remover use AI?","acceptedAnswer":{"@type":"Answer","text":"Yes. It uses selectable AI segmentation model sizes that runs in your browser to separate the main subject from the background."}},{"@type":"Question","name":"Are my photos uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Image processing runs locally in your browser. The AI model files are downloaded from a model CDN; your selected photo is not sent to Filozen."}},{"@type":"Question","name":"Can I use it on a phone?","acceptedAnswer":{"@type":"Answer","text":"Yes, on a modern mobile browser. Mobile mode reduces the working image size and uses a compact quantized model to lower memory use. Performance depends on the phone and browser."}},{"@type":"Question","name":"How large is the first AI model download?","acceptedAnswer":{"@type":"Answer","text":"The smallest quantized model is approximately 40 MB. Larger model variants use more memory and may improve edge detail. Your browser may cache model files for later visits."}},{"@type":"Question","name":"Which formats support transparency?","acceptedAnswer":{"@type":"Answer","text":"PNG and WebP exports preserve transparency."}},{"@type":"Question","name":"Will every image have perfect edges?","acceptedAnswer":{"@type":"Answer","text":"No automated remover is perfect. Fine hair, motion blur, transparent objects and subjects that blend into the background can still produce artifacts. Review the preview before downloading."}}]}</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Filozen Hub">
+<meta property="og:title" content="Free AI Background Remover Online | Filozen Hub">
+<meta property="og:description" content="Create transparent photo cutouts with local BiRefNet AI. No paid API credits and no photo uploads.">
+<meta property="og:url" content="https://filozen-web.vercel.app/background-remover/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free AI Background Remover | Filozen Hub">
+<meta name="twitter:description" content="Remove photo backgrounds in your browser and download a transparent PNG.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Filozen AI Background Remover","applicationCategory":"MultimediaApplication","operatingSystem":"Modern web browser on desktop and mobile","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://filozen-web.vercel.app/background-remover/","description":"A browser-based AI background remover using the BiRefNet model. Image processing runs locally and exports transparent PNG files."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is Filozen's background remover free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There are no per-image API credits or paid background-removal service required. Processing runs locally in your browser, using your device's available hardware."}},
+{"@type":"Question","name":"Are my photos uploaded to Filozen?","acceptedAnswer":{"@type":"Answer","text":"No. The selected photo is processed in your browser and is not uploaded to Filozen. Your browser downloads the AI model files separately and can cache them for later use."}},
+{"@type":"Question","name":"Which AI model does it use?","acceptedAnswer":{"@type":"Answer","text":"The tool uses BiRefNet through the open-source BG0 browser library, selecting the lightweight model for broad device compatibility."}},
+{"@type":"Question","name":"Why can the first background removal take longer?","acceptedAnswer":{"@type":"Answer","text":"The first use downloads an AI model of about 94 MiB and initializes it in the browser. The browser can cache the model, so later visits may avoid downloading it again. Processing speed depends on the phone or computer."}},
+{"@type":"Question","name":"Which image formats are supported?","acceptedAnswer":{"@type":"Answer","text":"The tool accepts common JPG, PNG and WebP images, as well as HEIC and HEIF where supported by the browser decoder. The result is downloaded as a transparent PNG."}},
+{"@type":"Question","name":"Will every image have perfect edges?","acceptedAnswer":{"@type":"Answer","text":"No automated AI tool is perfect. Fine hair, transparent glass, motion blur and subjects that closely match the background can still need manual touch-up. Review the result before using it."}},
+{"@type":"Question","name":"Does it work on Android phones?","acceptedAnswer":{"@type":"Answer","text":"It is designed for modern mobile browsers. The model can use WebGPU where the device supports it and WebAssembly otherwise. Speed and memory use vary by device; smaller photos are recommended on phones with limited memory."}}
+]}
+</script>
 <style>
-:root{--ink:#17251f;--muted:#617267;--line:#dfe7df;--green:#176b4a;--lime:#c5f36a}*{box-sizing:border-box}body{margin:0;background:#f5f7f3;color:var(--ink);font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}header,main,footer{width:min(940px,calc(100% - 36px));margin:auto}header{padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--line)}.brand{font-weight:850;font-size:21px;color:var(--green);text-decoration:none}.nav{display:flex;gap:17px;flex-wrap:wrap}.nav a,footer a{color:#53665c;text-decoration:none;font-size:13px}.hero{margin:34px 0 26px;background:#173b2c;color:white;border-radius:12px;padding:clamp(25px,5vw,48px)}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--lime);text-transform:uppercase}h1{font-size:clamp(31px,5vw,48px);line-height:1.13;margin:12px 0}.hero p{color:#d3e0d6;max-width:690px}.cta{display:inline-block;background:var(--lime);color:#173b2c;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:6px;font-size:14px}main section:not(.hero){background:white;border:1px solid var(--line);border-radius:10px;padding:24px;margin:16px 0}h2{font-size:21px;line-height:1.3;margin:0 0 10px}p,li{color:#53645a;font-size:14px}li{margin:7px 0}.faq details{border-top:1px solid var(--line);padding:14px 0}.faq summary{cursor:pointer;font-weight:750}.related{display:flex;gap:10px;flex-wrap:wrap}.related a{border:1px solid var(--line);border-radius:6px;padding:8px 11px;color:var(--green);text-decoration:none;font-size:13px}footer{padding:22px 0 35px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.nav{gap:12px}.hero{margin-top:20px}main section:not(.hero){padding:19px}}
-</style></head><body>
-<header><a class="brand" href="/">Filozen Hub</a><nav class="nav" aria-label="Main navigation"><a href="/">All tools</a><a href="/image-compressor/">Image tools</a><a href="/merge-pdf/">PDF tools</a><a href="/#about">About</a></nav></header>
+:root{--ink:#17251f;--muted:#607267;--line:#dfe7df;--green:#176b4a;--lime:#c5f36a;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f3;color:var(--ink);font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}
+header,main,footer{width:min(960px,calc(100% - 36px));margin:auto}
+header{padding:20px 0;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:850;color:var(--green);text-decoration:none;letter-spacing:-.5px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a,footer a{color:#53665c;text-decoration:none;font-size:13px}
+nav a:hover,footer a:hover{color:var(--green)}
+.hero{margin:34px 0 22px;padding:clamp(25px,5vw,48px);border-radius:16px;background:linear-gradient(125deg,#173b2c,#245b42);color:white}
+.eyebrow{font-size:11px;letter-spacing:1.8px;font-weight:800;color:var(--lime);text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,49px);line-height:1.12;letter-spacing:-1.5px;margin:12px 0}
+.hero p{max-width:720px;color:#d9e8dd;font-size:15px}
+.cta{display:inline-block;margin-top:12px;padding:12px 19px;border-radius:8px;background:var(--lime);color:#173b2c;text-decoration:none;font-weight:850;font-size:14px}
+main section:not(.hero){margin:14px 0;padding:24px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+h2{font-size:21px;line-height:1.3;margin:0 0 10px;letter-spacing:-.3px}
+p,li{color:#53645a;font-size:14px}
+ul,ol{padding-left:21px}
+li{margin:7px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{padding:15px;border:1px solid var(--line);border-radius:9px;background:#fbfcfa}
+.item strong{font-size:13px}
+.item p{margin:5px 0 0;font-size:12px}
+.faq details{border-top:1px solid var(--line);padding:13px 0}
+.faq summary{cursor:pointer;font-weight:750;font-size:14px}
+.faq details p{margin:8px 0 0}
+.related{display:flex;gap:10px;flex-wrap:wrap}
+.related a{border:1px solid var(--line);border-radius:7px;padding:8px 11px;color:var(--green);text-decoration:none;font-size:13px}
+footer{padding:22px 0 34px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:620px){header{align-items:flex-start;flex-direction:column}nav{gap:11px}.hero{margin-top:20px}.grid{grid-template-columns:1fr}main section:not(.hero){padding:19px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="/">Filozen Hub</a>
+<nav aria-label="Main navigation"><a href="/">All tools</a><a href="/image-compressor/">Image tools</a><a href="/merge-pdf/">PDF tools</a><a href="/#about">About</a></nav>
+</header>
 <main>
-<section class="hero"><div class="eyebrow">Free AI image tool · Browser-based processing</div><h1>Free AI Background Remover</h1><p>Remove image backgrounds from portraits, product photos and everyday objects. An AI segmentation model runs in your browser and creates transparent PNG or WebP images. Your photo is processed locally, not uploaded to Filozen.</p><a class="cta" href="/?tool=background">Open Background Remover ↗</a></section>
-<section><h2>How the AI background remover works</h2><p>The tool uses an image-segmentation model to estimate which pixels belong to the main subject and which belong to the background. It then creates a transparent cutout. Unlike colour-key removal, it does not simply erase every pixel matching one sampled colour, so clothing and foreground objects can remain even when they share colours with the background.</p></section>
-<section><h2>Mobile-friendly processing</h2><ul><li>Mobile mode reduces the working image to a maximum 1,280-pixel longest side to limit memory use.</li><li>A compact quantized model is used instead of the larger model variant.</li><li>CPU/WASM processing is selected for broad browser compatibility; no WebGPU support is required.</li><li>Phones with 4 GB RAM may still process slowly or run out of memory depending on browser tabs, image size and available memory.</li><li>The first use downloads approximately 40 MB of model assets. Your browser may cache them for later visits.</li></ul></section>
-<section><h2>How to remove an image background</h2><ol><li>Choose a JPG, PNG, WebP or BMP image under 15 MB.</li><li>Keep Mobile mode selected on a phone, especially on devices with limited RAM.</li><li>Press Remove Background and keep the browser tab open while the model loads and processes your image.</li><li>Review the transparent preview carefully.</li><li>Download the result as transparent PNG or WebP.</li></ol></section>
-<section><h2>Supported formats and limitations</h2><ul><li>Input: JPG/JPEG, PNG, WebP and BMP.</li><li>Output: transparent PNG or WebP.</li><li>AI can make mistakes around fine hair, motion blur, glass, transparent objects and subjects that blend into the background.</li><li>Always review the preview before using the exported image. Keep your original photo.</li></ul></section>
-<section><h2>Privacy and model downloads</h2><p>Your selected image is processed locally in your browser and is not uploaded to Filozen. The browser downloads the AI model and runtime files from the model CDN on first use. Standard network metadata may be visible to the hosting and CDN providers.</p></section>
-<section class="faq"><h2>Frequently asked questions</h2>
-<details><summary>Does this tool use AI?</summary><p>Yes. It uses a compact image-segmentation model to separate the subject from the background.</p></details>
-<details><summary>Can I use it on a 4 GB RAM phone?</summary><p>Mobile mode reduces the working image size and uses a compact quantized model. It is designed to reduce memory use, but older phones may still be slow or run out of memory. Close other tabs and use a smaller image if needed.</p></details>
-<details><summary>Are my photos uploaded?</summary><p>No. The image is processed in your browser. Model files are downloaded from a CDN, but your selected photo is not sent to Filozen.</p></details>
-<details><summary>Is the first use instant?</summary><p>No. The compact model is approximately 40 MB and may need to download the first time. Later visits may use the browser cache.</p></details>
-<details><summary>Will the result always be perfect?</summary><p>No. Fine hair, blur, glass and complex edges may still need manual touch-up. Review the result before downloading.</p></details>
+<section class="hero">
+<div class="eyebrow">Free browser-based AI tool</div>
+<h1>AI Background Remover</h1>
+<p>Remove the background from portraits, product photos and everyday images. Filozen uses the BiRefNet AI model directly in your browser to create a transparent PNG — without per-image API credits or uploading your photo to our server.</p>
+<a class="cta" href="/?tool=background">Remove an image background ↗</a>
 </section>
-<section><h2>Explore more free tools</h2><div class="related"><a href="/image-compressor/">Image Compressor</a><a href="/image-resizer/">Image Resizer</a><a href="/image-cropper/">Image Cropper</a><a href="/image-converter/">Image Converter</a><a href="/merge-pdf/">Merge PDF</a><a href="/word-counter/">Word Counter</a></div></section>
-</main><footer><span>© 2026 Filozen Hub</span><nav class="nav"><a href="/">Home</a><a href="/#privacy">Privacy</a><a href="/#contact">Contact</a></nav></footer></body></html>
+
+<section>
+<h2>How to remove a photo background</h2>
+<ol>
+<li>Open the Background Remover and choose a JPG, PNG, WebP or supported HEIC image.</li>
+<li>Processing starts automatically. On first use, your browser downloads the lightweight AI model; progress is shown on screen.</li>
+<li>Review the original and transparent result side by side.</li>
+<li>Download your cutout as a transparent PNG.</li>
+</ol>
+</section>
+
+<section>
+<h2>AI processing without per-image credits</h2>
+<p>The remover uses BiRefNet through the open-source BG0 browser library. The model predicts a subject mask, then the tool applies that mask to the original image to create transparency. The lightweight model is selected to keep the download and memory requirements more suitable for everyday devices.</p>
+<div class="grid">
+<div class="item"><strong>No paid API credits</strong><p>There is no third-party background-removal API charge for each photo.</p></div>
+<div class="item"><strong>Photo stays in your browser</strong><p>Your selected image is processed locally and is not uploaded to Filozen.</p></div>
+<div class="item"><strong>Model caching</strong><p>The first model download is about 94 MiB. Your browser may cache it for later visits.</p></div>
+<div class="item"><strong>Transparent PNG output</strong><p>Download a PNG cutout that you can place on a new background in another editor.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Mobile and desktop support</h2>
+<p>The tool is designed for modern browsers on phones, tablets and computers. It can use WebGPU when a compatible device is available and WebAssembly otherwise. Actual processing time depends on your device, available memory, browser and image size. For a phone with limited memory, start with a smaller image and close unused tabs.</p>
+</section>
+
+<section>
+<h2>Image quality and limitations</h2>
+<p>AI segmentation can separate many people, products and objects from their surroundings, including cases where the subject and background have similar colours. However, no automatic remover is perfect. Fine hair, transparent glass, motion blur, shadows and very busy backgrounds can still leave small edge artefacts. Always review the result before publishing or printing it.</p>
+</section>
+
+<section class="faq">
+<h2>Frequently asked questions</h2>
+<details><summary>Is the Filozen Background Remover free?</summary><p>Yes. There are no per-image API credits or paid background-removal service required. Processing runs locally in your browser, using your device's available hardware.</p></details>
+<details><summary>Are my photos uploaded to Filozen?</summary><p>No. The selected photo is processed in your browser and is not uploaded to Filozen. Your browser downloads the AI model files separately and can cache them for later use.</p></details>
+<details><summary>Why does the first use take longer?</summary><p>The first use downloads an AI model of about 94 MiB and initializes it in the browser. Later visits may reuse the cached model. Processing speed still depends on your phone or computer.</p></details>
+<details><summary>Which image formats are supported?</summary><p>JPG, PNG and WebP are supported, as well as HEIC and HEIF where the browser decoder supports them. The result is downloaded as a transparent PNG.</p></details>
+<details><summary>Does it work on Android?</summary><p>It is designed for modern mobile browsers. WebGPU is used where supported, with WebAssembly as a compatibility path. Speed and memory use vary by device; smaller photos are recommended on phones with limited memory.</p></details>
+<details><summary>Will every image have perfect edges?</summary><p>No automated AI tool is perfect. Fine hair, transparent glass, motion blur and subjects that closely match the background can still need manual touch-up. Review the result before using it.</p></details>
+</section>
+
+<section>
+<h2>Explore more free tools</h2>
+<div class="related"><a href="/">All Filozen tools</a><a href="/image-compressor/">Image Compressor</a><a href="/image-resizer/">Image Resizer</a><a href="/image-converter/">Image Converter</a><a href="/merge-pdf/">Merge PDF</a></div>
+</section>
+</main>
+<footer><span>© Filozen Hub</span><span><a href="/">Home</a> · <a href="/#about">About</a> · <a href="/#privacy">Privacy</a></span></footer>
+</body>
+</html>
